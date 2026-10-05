@@ -9,6 +9,7 @@ public interface IDriverService
     Task<Result<bool>> UpdateDriverAsync(DriverModel driver);
     Task<Result<GetAllDriversResponse>> GetAllDrivers(string keyword, int pageNo = 1, int rowsPerPage = 10);
     Task<Result<DriverBalanceDto>> GetDriverBalanceAsync(Guid driverId);
+    Task<Result<IReadOnlyList<DriverLookupDto>>> GetLookupDriversAsync(string search);
 
 }
 public class DriverService(IHttpClientFactory httpClientFactory)
@@ -71,6 +72,21 @@ public class DriverService(IHttpClientFactory httpClientFactory)
         catch (Exception ex)
         {
             return Result<DriverBalanceDto>.FailureResult(ex.Message);
+        }
+    }
+
+    public async Task<Result<IReadOnlyList<DriverLookupDto>>> GetLookupDriversAsync(string search)
+    {
+        try
+        {
+            var res = await _httpClient
+                .GetFromJsonAsync<Result<IReadOnlyList<DriverLookupDto>>>($"/get-lookup-drivers?search={search}");
+
+            return res ?? throw new Exception("No response from server");
+        }
+        catch (Exception ex)
+        {
+            return Result<IReadOnlyList<DriverLookupDto>>.FailureResult(ex.Message);
         }
     }
 }
