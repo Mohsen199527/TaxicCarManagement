@@ -1,0 +1,26 @@
+@page "/taxicars"
+
+<MudGrid Class="mb-5" Spacing="10">
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Person" Count="12,450" Descreption="اجمالي السائقين" Rate="+12%"
+                   CardColor="#0D47A1" TextColor="#FFFF" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Verified" Count="10,120" Descreption="التصاريح النشطة" Rate="88%"
+                   CardColor="#76C457" TextColor="#FFFF" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="432" Descreption="التصاريح المنتهية" Rate="12%"
+                   CardColor="#DF301C" TextColor="#FFFF" />
+    </MudItem>
+
+    <MudItem xs="12">
+        <EventsTableTile Title="سجل السائقين" />
+    </MudItem>
+</MudGrid>
+
+<MudFab 
+IconSize="Size.Large" 
+StartIcon="@Icons.Material.Filled.Add" 
+Color="Color.Primary" 
+Class="" />

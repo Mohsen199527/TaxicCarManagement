@@ -1,0 +1,20 @@
+<MudCard Elevation="1" Style=@($"width: 98%; height: fit-content; background-color: {CardColor}; color: {TextColor}")>
+    <MudCardContent Class="d-flex flex-column justify-center align-start gap-1">
+        <MudText Typo="Typo.h2">
+            انتهاء 12 تصريح اليوم
+        </MudText>
+
+        <MudText Typo="Typo.h3">
+            يجب ارسال اشعار تجديد للمنشأت فورا
+        </MudText>
+        <MudButton Variant="Variant.Text" Style=@($"color: {TextColor}")>
+            اتخاذ اجراء
+        </MudButton>
+    </MudCardContent>
+</MudCard>
+@code {
+    [Parameter]
+    public string CardColor { get; set; } = string.Empty;
+    [Parameter]
+    public string TextColor { get; set; } = string.Empty;
+}

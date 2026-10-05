@@ -1,0 +1,77 @@
+@* @page "/"
+
+<MudGrid Class="mb-5" Spacing="10">
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Person" Count="12,450" Descreption="اجمالي السائقين" Rate="+12%"
+                   CardColor="#0D47A1" TextColor="#FFFF" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.DirectionsCar" Count="8,920" Descreption="السيارات المسجلة" Rate="+5%"
+                   CardColor="#45A9A9" TextColor="#FFFF" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Verified" Count="10,120" Descreption="التصاريح النشطة" Rate="88%"
+                   CardColor="#76C457" TextColor="#FFFF" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="432" Descreption="التصاريح المنتهية" Rate="12%"
+                   CardColor="#DF301C" TextColor="#FFFF" />
+    </MudItem>
+
+    <MudItem xs="12" sm="12" lg="6">
+        <ChartTile Title="نشاط اصدار التراخيص الاسبوعي" Descreption="اخر 7 ايام" />
+    </MudItem>
+
+    <MudItem xs="12" sm="12" lg="6">
+        <BreakingAlert />
+    </MudItem>
+
+    <MudItem xs="12">
+        <EventsTableTile />
+    </MudItem>
+</MudGrid>
+
+     *@
+
+
+
+
+     @page "/"
+
+<MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
+    <MudGrid Spacing="4" Class="bento-grid">
+        
+        @* Row 1 - KPI tiles (bento small blocks) *@
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Person" Count="12,450"
+                       Descreption="اجمالي السائقين" Rate="+12%" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.DirectionsCar" Count="8,920"
+                       Descreption="السيارات المسجلة" Rate="+5%" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Verified" Count="10,120"
+                       Descreption="التصاريح النشطة" Rate="88%" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="432"
+                       Descreption="التصاريح المنتهية" Rate="12%" />
+        </MudItem>
+
+        @* Row 2 - Large bento block (chart) + medium block (alert) *@
+        <MudItem xs="12" md="12" lg="8" Class="bento-item bento-tall">
+            <ChartTile Title="نشاط اصدار التراخيص الاسبوعي" Descreption="اخر 7 ايام" />
+        </MudItem>
+
+        <MudItem xs="12" md="12" lg="4" Class="bento-item bento-tall">
+            <BreakingAlert />
+        </MudItem>
+
+        @* Row 3 - Full width events table *@
+        <MudItem xs="12" Class="bento-item">
+            <EventsTableTile />
+        </MudItem>
+
+    </MudGrid>
+</MudContainer>

@@ -1,0 +1,31 @@
+﻿<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFilesSelected">
+    <ActivatorContent>
+        <MudButton Color="Color.Info"
+                   EndIcon="@Icons.Material.Filled.PhotoCamera">
+            UploadImage
+        </MudButton>
+    </ActivatorContent>
+</MudFileUpload>
+
+@code {
+    [Parameter]
+    public EventCallback<string> FileUploaded { get; set; }
+    async Task OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+
+        if (!file.ContentType.StartsWith("image/"))
+            return;
+
+        var resized = await file.RequestImageFileAsync("image/jpeg", 1024, 1024);
+
+        using var ms = new MemoryStream();
+
+        await resized.OpenReadStream(5 * 1024 * 1024)
+                  .CopyToAsync(ms);
+
+        var bytes = ms.ToArray();
+
+        await FileUploaded.InvokeAsync($"data:{file.ContentType};base64,{Convert.ToBase64String(bytes)}");
+    }
+}

@@ -1,0 +1,17 @@
+<MudCard Style=@("background-color:#FFFF; height: 600px;") Class="pa-6 " Elevation="1">
+    <MudCardContent style="width: 98%; height: 100%; -ms-overflow-style: none; scrollbar-width: none"
+                    Class="d-flex flex-column justify-start align-center gap-5 overflow-y-auto">
+        <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Style="width:100%" Class="pb-5">
+            <MudText Typo="Typo.h2">
+                تنبيهات عاجلة
+            </MudText>
+            <MudButton Size="Size.Large" Variant="Variant.Text">
+                عرض الكل
+            </MudButton>
+        </MudStack>
+
+        <BreakingAlertItem CardColor="#66BB6A" TextColor="#FFFF" />
+        <BreakingAlertItem CardColor="#E63946" TextColor="#FFFF" />
+        <BreakingAlertItem CardColor="#FFFFFF" TextColor="#000000" />
+    </MudCardContent>
+</MudCard>

@@ -1,0 +1,32 @@
+@TaxiCarManagement_Api_HostAddress = http://localhost:5066
+
+GET {{TaxiCarManagement_Api_HostAddress}}/get-all-drivers?keyword=&pageno=1&rowsperpage=30
+Accept: application/json
+
+###
+
+GET {{TaxiCarManagement_Api_HostAddress}}/drivers/f3448793-a12f-413d-9247-08de7b959a43/balance
+Accept: application/json
+
+###
+
+POST {{TaxiCarManagement_Api_HostAddress}}/create-driver
+Content-Type: application/json
+Accept: application/json
+
+{
+  "driverImagePath": "images/drivers/driver1.jpg",
+  "fullName": "Ahmed Mohamed",
+  "identityNumber": "119950123456",
+  "dateOfBirth": "1995-01-15T00:00:00",
+  "gender": "Male",
+  "fullAddress": "Tripoli - Libya",
+  "phoneNumber": "0912345678",
+  "phoneNumber2": "0923456789",
+  "phoneNumber3": null,
+  "licenseNumber": "DL-458796",
+  "licenseExpireDate": "2028-05-01T00:00:00",
+  "currentJob": "Taxi Driver"
+}
+
+###
