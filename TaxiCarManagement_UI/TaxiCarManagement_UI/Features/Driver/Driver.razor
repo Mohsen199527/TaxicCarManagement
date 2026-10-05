@@ -1,26 +1,423 @@
 @page "/drivers"
+@rendermode InteractiveServer
+@inject IDriverService DriverService
+@inject ITaxiCarServices TaxiCarService
+@inject ISnackbar Snackbar
 
-<MudGrid Class="mb-5" Spacing="10">
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.Person" Count="12,450" Descreption="اجمالي السائقين" Rate="+12%"
-                   CardColor="#0D47A1" TextColor="#FFFF" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.Verified" Count="10,120" Descreption="التصاريح النشطة" Rate="88%"
-                   CardColor="#76C457" TextColor="#FFFF" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="432" Descreption="التصاريح المنتهية" Rate="12%"
-                   CardColor="#DF301C" TextColor="#FFFF" />
-    </MudItem>
+<MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
+    <MudGrid Spacing="4" Class="bento-grid">
 
-    <MudItem xs="12">
-        <EventsTableTile Title="سجل السائقين" />
-    </MudItem>
-</MudGrid>
+        @* Row 1 - KPI tiles (bento small blocks) *@
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Person" Count="@_totalDrivers.ToString("N0")"
+                       Descreption="اجمالي السائقين" Rate="@($"{_activeLicenses}/{_drivers.Count} نشط")" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Verified" Count="@_activeLicenses.ToString("N0")"
+                       Descreption="رخص سارية" Rate="@Percentage(_activeLicenses, _drivers.Count)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="@_expiredLicenses.ToString("N0")"
+                       Descreption="رخص منتهية" Rate="@Percentage(_expiredLicenses, _drivers.Count)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.WatchLater" Count="@_expiringSoon.ToString("N0")"
+                       Descreption="تنتهي خلال ٣٠ يومًا" Rate="تنبيه" />
+        </MudItem>
 
-<MudFab 
-IconSize="Size.Large" 
-StartIcon="@Icons.Material.Filled.Add" 
-Color="Color.Primary" 
-Class="" />
+        @* Row 2 - Drivers table (large bento block) *@
+        <MudItem xs="12" Class="bento-item">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent>
+                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5 flex-wrap">
+                        <MudText Typo="Typo.h2">سجل السائقين</MudText>
+
+                        <MudTextField T="string" Value="@_keyword" ValueChanged="OnSearchInput"
+                                      Placeholder="بحث بالاسم أو الرقم القومي..."
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true"
+                                      Style="min-width:260px;" />
+
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd"
+                                   OnClick="OpenCreateDialog">
+                            إضافة سائق
+                        </MudButton>
+                    </MudStack>
+
+                    @if (_loading)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+                    }
+
+                    <MudTable Items="@_pagedDrivers" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0"
+                              Loading="@_loading" LoadingColor="Color.Primary">
+                        <HeaderContent>
+                            <MudTh Style="text-align:center;">السائق</MudTh>
+                            <MudTh Style="text-align:center;">الرقم القومي</MudTh>
+                            <MudTh Style="text-align:center;">الهاتف</MudTh>
+                            <MudTh Style="text-align:center;">رقم الرخصة</MudTh>
+                            <MudTh Style="text-align:center;">انتهاء الرخصة</MudTh>
+                            <MudTh Style="text-align:center;">الحالة</MudTh>
+                            <MudTh Style="text-align:center;">إجراءات</MudTh>
+                        </HeaderContent>
+
+                        <RowTemplate>
+                            <MudTd Style="text-align:center;">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.Center">
+                                    <MudAvatar Color="Color.Info" Image="@context.DriverImagePath">
+                                        @(string.IsNullOrWhiteSpace(context.FullName) ? "؟" : context.FullName[..1])
+                                    </MudAvatar>
+                                    <MudText Typo="Typo.body1">@context.FullName</MudText>
+                                </MudStack>
+                            </MudTd>
+                            <MudTd Style="text-align:center;">@context.IdentityNumber</MudTd>
+                            <MudTd Style="text-align:center;">@context.PhoneNumber</MudTd>
+                            <MudTd Style="text-align:center;">@context.LicenseNumber</MudTd>
+                            <MudTd Style="text-align:center;">@context.LicenseExpireDate.ToString("yyyy/MM/dd")</MudTd>
+                            <MudTd Style="text-align:center;">
+                                <MudChip T="string" Size="Size.Small"
+                                         Color="@(LicenseState(context.LicenseExpireDate) == LicenseStates.Active ? Color.Success
+                                                : LicenseState(context.LicenseExpireDate) == LicenseStates.Expiring ? Color.Warning
+                                                : Color.Error)">
+                                    @(LicenseState(context.LicenseExpireDate) switch
+                                    {
+                                        LicenseStates.Active => "سارية",
+                                        LicenseStates.Expiring => "قاربت على الانتهاء",
+                                        _ => "منتهية"
+                                    })
+                                </MudChip>
+                            </MudTd>
+                            <MudTd Style="text-align:center;">
+                                <MudTooltip Text="تعديل بيانات السائق">
+                                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
+                                                   OnClick="@(() => OpenEditDialog(context))" />
+                                </MudTooltip>
+                                <MudTooltip Text="الرصيد والعمليات">
+                                    <MudIconButton Icon="@Icons.Material.Filled.AccountBalanceWallet" Size="Size.Small"
+                                                   OnClick="@(() => ShowBalanceAsync(context.Id))" />
+                                </MudTooltip>
+                                <MudTooltip Text="سيارات السائق">
+                                    <MudIconButton Icon="@Icons.Material.Filled.DirectionsCar" Size="Size.Small"
+                                                   OnClick="@(() => OpenCarsDialogAsync(context))" />
+                                </MudTooltip>
+                            </MudTd>
+                        </RowTemplate>
+
+                        <NoRecordsContent>
+                            <MudText Class="pa-6">لا توجد نتائج مطابقة للبحث.</MudText>
+                        </NoRecordsContent>
+                    </MudTable>
+
+                    <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" Class="pt-4">
+                        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Disabled="@(_pageNo <= 1)"
+                                       OnClick="PreviousPage" />
+                        <MudText Typo="Typo.body2">
+                            صفحة @_pageNo من @Math.Max(_pageCount, 1)
+                        </MudText>
+                        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Disabled="@(_pageNo >= _pageCount)"
+                                       OnClick="NextPage" />
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+    </MudGrid>
+</MudContainer>
+
+@* ===== Create / Edit driver dialog ===== *@
+<MudDialog @bind-Visible="_formOpen" Options="@_dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@(_isEdit ? "تعديل بيانات السائق" : "إضافة سائق جديد")</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="الاسم الكامل" @bind-Value="_form.FullName" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="الرقم القومي" @bind-Value="_form.IdentityNumber"
+                              Variant="Variant.Outlined" MaxLength="14" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="العنوان" @bind-Value="_form.FullAddress" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="الوظيفة الحالية" @bind-Value="_form.CurrentJob" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" Label="الهاتف" @bind-Value="_form.PhoneNumber" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudTextField T="string" Label="هاتف إضافي" @bind-Value="_form.PhoneNumber2" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudSelect T="string" Label="النوع" @bind-Value="_form.Gender" Variant="Variant.Outlined">
+                    <MudSelectItem Value="@("Male")">ذكر</MudSelectItem>
+                    <MudSelectItem Value="@("Female")">أنثى</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudDatePicker Label="تاريخ الميلاد" @bind-Date="_form.DateOfBirth" Variant="Variant.Outlined"
+                               OpenTo="OpenTo.Year" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="رقم رخصة القيادة" @bind-Value="_form.LicenseNumber" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudDatePicker Label="تاريخ انتهاء الرخصة" @bind-Date="_form.LicenseExpireDate" Variant="Variant.Outlined" />
+            </MudItem>
+        </MudGrid>
+
+        @if (_formError is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_formError</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick='@(() => _formOpen = false)'>إلغاء</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_saving">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+            حفظ
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@* ===== Driver cars dialog ===== *@
+<MudDialog @bind-Visible="_carsOpen" Options="@_dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">سيارات السائق: @_carsDriverName</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_carsLoading)
+        {
+            <div class="d-flex justify-center pa-6">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+            </div>
+        }
+        else if (_driverCars.Count == 0)
+        {
+            <MudText>لا توجد سيارات مسندة لهذا السائق حاليًا.</MudText>
+        }
+        else
+        {
+            <MudTable Items="@_driverCars" Hover="true" Elevation="0" Dense="true">
+                <HeaderContent>
+                    <MudTh>السيارة</MudTh>
+                    <MudTh>اللوحة</MudTh>
+                    <MudTh>الرقم المرجعي</MudTh>
+                    <MudTh>آخر تصريح أجرة</MudTh>
+                    <MudTh>الفنية</MudTh>
+                    <MudTh>التأمين</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>@context.CarName</MudTd>
+                    <MudTd>@context.PlateNumber</MudTd>
+                    <MudTd>@context.ReferenceNumber</MudTd>
+                    <MudTd>@context.LastTaxiLicense.ToString("yyyy/MM/dd")</MudTd>
+                    <MudTd>@context.TechnicalInspection.ToString("yyyy/MM/dd")</MudTd>
+                    <MudTd>@context.InsuranceExpiry.ToString("yyyy/MM/dd")</MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick='@(() => _carsOpen = false)'>إغلاق</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly List<DriverDto> _drivers = [];
+
+    private IEnumerable<DriverDto> _filtered => string.IsNullOrWhiteSpace(_keyword)
+        ? _drivers
+        : _drivers.Where(d =>
+            d.FullName.Contains(_keyword, StringComparison.OrdinalIgnoreCase)
+            || d.IdentityNumber.Contains(_keyword)
+            || d.PhoneNumber.Contains(_keyword)
+            || d.LicenseNumber.Contains(_keyword));
+
+    private IEnumerable<DriverDto> _pagedDrivers =>
+        _filtered.Skip((_pageNo - 1) * RowsPerPage).Take(RowsPerPage);
+
+    private const int RowsPerPage = 10;
+
+    private bool _loading = true;
+    private string? _error;
+    private string _keyword = string.Empty;
+    private int _pageNo = 1;
+    private int _pageCount = 1;
+
+    private int _totalDrivers => _drivers.Count;
+    private int _activeLicenses => _drivers.Count(d => LicenseState(d.LicenseExpireDate) != LicenseStates.Expired);
+    private int _expiredLicenses => _drivers.Count(d => LicenseState(d.LicenseExpireDate) == LicenseStates.Expired);
+    private int _expiringSoon => _drivers.Count(d => LicenseState(d.LicenseExpireDate) == LicenseStates.Expiring);
+
+    // ---- Form state ----
+    private bool _formOpen;
+    private bool _isEdit;
+    private bool _saving;
+    private string? _formError;
+    private DriverModel _form = new();
+
+    // ---- Cars dialog state ----
+    private bool _carsOpen;
+    private bool _carsLoading;
+    private string _carsDriverName = string.Empty;
+    private List<AssignedTaxiCarDto> _driverCars = [];
+
+    private MudBlazor.DialogOptions _dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.Medium,
+        FullWidth = true,
+        CloseButton = true,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDriversAsync();
+    }
+
+    private async Task LoadDriversAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        var result = await DriverService.GetAllDrivers(string.Empty, 1, 1000);
+
+        if (result.Success && result.Data is not null)
+        {
+            _drivers.Clear();
+            _drivers.AddRange(result.Data.Drivers);
+            _pageCount = Math.Max(1, (int)Math.Ceiling(_drivers.Count / (double)RowsPerPage));
+            if (_pageNo > _pageCount) _pageNo = _pageCount;
+        }
+        else
+        {
+            _error = result.Message;
+        }
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private void OnSearchInput(string? value)
+    {
+        _keyword = value ?? string.Empty;
+        _pageNo = 1;
+    }
+
+    private void PreviousPage()
+    {
+        if (_pageNo > 1) _pageNo--;
+    }
+
+    private void NextPage()
+    {
+        if (_pageNo < _pageCount) _pageNo++;
+    }
+
+    private enum LicenseStates { Active, Expiring, Expired }
+
+    private static LicenseStates LicenseState(DateTime expireDate)
+    {
+        if (expireDate.Date < DateTime.Today) return LicenseStates.Expired;
+        if ((expireDate.Date - DateTime.Today).Days <= 30) return LicenseStates.Expiring;
+        return LicenseStates.Active;
+    }
+
+    private static string Percentage(int part, int total)
+        => total == 0 ? "0%" : $"{Math.Round(part * 100.0 / total)}%";
+
+    private void OpenCreateDialog()
+    {
+        _isEdit = false;
+        _form = new DriverModel();
+        _formError = null;
+        _formOpen = true;
+    }
+
+    private void OpenEditDialog(DriverDto driver)
+    {
+        _isEdit = true;
+        _form = driver.ToModel();
+        _formError = null;
+        _formOpen = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_form.FullName) ||
+            string.IsNullOrWhiteSpace(_form.IdentityNumber) ||
+            string.IsNullOrWhiteSpace(_form.PhoneNumber) ||
+            string.IsNullOrWhiteSpace(_form.LicenseNumber))
+        {
+            _formError = "يرجى تعبئة الحقول المطلوبة (الاسم، الرقم القومي، الهاتف، رقم الرخصة).";
+            return;
+        }
+
+        _saving = true;
+        _formError = null;
+
+        var result = _isEdit
+            ? await DriverService.UpdateDriverAsync(_form)
+            : await DriverService.CreateDriverAsync(_form);
+
+        _saving = false;
+
+        if (result.Success)
+        {
+            _formOpen = false;
+            Snackbar.Add(_isEdit ? "تم تحديث بيانات السائق بنجاح" : "تمت إضافة السائق بنجاح", Severity.Success);
+            await LoadDriversAsync();
+        }
+        else
+        {
+            _formError = result.Message;
+        }
+    }
+
+    private async Task ShowBalanceAsync(Guid driverId)
+    {
+        var balance = await DriverService.GetDriverBalanceAsync(driverId);
+
+        if (balance.Success && balance.Data is not null)
+        {
+            Snackbar.Add(
+                $"رصيد {balance.Data.DriverName}: {balance.Data.Balance:N0} — آخر عملية: {balance.Data.LastTransactionAt:yyyy/MM/dd HH:mm}",
+                Severity.Info);
+        }
+        else
+        {
+            Snackbar.Add(balance.Message, Severity.Warning);
+        }
+    }
+
+    private async Task OpenCarsDialogAsync(DriverDto driver)
+    {
+        _carsDriverName = driver.FullName;
+        _carsOpen = true;
+        _carsLoading = true;
+        _driverCars = [];
+
+        var result = await TaxiCarService.GetDriverTaxiCarsAsync(driver.Id);
+
+        if (result.Success && result.Data is not null)
+        {
+            _driverCars = result.Data.ToList();
+        }
+
+        _carsLoading = false;
+    }
+}
