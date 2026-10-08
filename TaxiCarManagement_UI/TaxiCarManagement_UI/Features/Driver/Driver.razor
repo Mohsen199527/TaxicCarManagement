@@ -1,18 +1,31 @@
 @page "/drivers"
+@using TaxiCarManagement_UI.Extensions
+@using TaxiCarManagement_UI.Services
+@rendermode InteractiveServer
+@inject IDriverService DriverService
+@inject ITaxiCarServices TaxiCarService
+@inject ISnackbar Snackbar
 
-<MudGrid Class="mb-5" Spacing="10">
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.Person" Count="12,450" Descreption="اجمالي السائقين" Rate="+12%"
-                   CardColor="#0D47A1" TextColor="#FFFF" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.Verified" Count="10,120" Descreption="التصاريح النشطة" Rate="88%"
-                   CardColor="#76C457" TextColor="#FFFF" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="6" lg="3">
-        <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="432" Descreption="التصاريح المنتهية" Rate="12%"
-                   CardColor="#DF301C" TextColor="#FFFF" />
-    </MudItem>
+<MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
+    <MudGrid Spacing="4" Class="bento-grid">
+
+        @* Row 1 - KPI tiles (bento small blocks) *@
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Person" Count="@_totalDrivers.ToString("N0")"
+                       Descreption="اجمالي السائقين" Rate="@($"{_activeLicenses}/{_drivers.Count} نشط")" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.Verified" Count="@_activeLicenses.ToString("N0")"
+                       Descreption="رخص سارية" Rate="@Percentage(_activeLicenses, _drivers.Count)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="@_expiredLicenses.ToString("N0")"
+                       Descreption="رخص منتهية" Rate="@Percentage(_expiredLicenses, _drivers.Count)" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
+            <CountTile Icon="@Icons.Material.Filled.WatchLater" Count="@_expiringSoon.ToString("N0")"
+                       Descreption="تنتهي خلال ٣٠ يومًا" Rate="تنبيه" />
+        </MudItem>
 
     <MudItem xs="12">
         <EventsTableTile Title="سجل السائقين" />
