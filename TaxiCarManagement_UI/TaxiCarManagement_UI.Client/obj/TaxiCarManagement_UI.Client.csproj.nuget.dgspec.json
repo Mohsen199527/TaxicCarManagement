@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/TaxiCarManagement_UI.Client.csproj": {}
+  },
+  "projects": {
+    "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/TaxiCarManagement_UI.Client.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/TaxiCarManagement_UI.Client.csproj",
+        "projectName": "TaxiCarManagement_UI.Client",
+        "projectPath": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/TaxiCarManagement_UI.Client.csproj",
+        "packagesPath": "/home/mohceneansari/.nuget/packages/",
+        "outputPath": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/mohceneansari/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "/usr/lib64/dotnet/library-packs": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.100"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.AspNetCore.Components.WebAssembly": {
+              "target": "Package",
+              "version": "[9.0.7, )"
+            },
+            "Microsoft.NET.ILLink.Tasks": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.19, )",
+              "autoReferenced": true
+            },
+            "Microsoft.NET.Sdk.WebAssembly.Pack": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.11, )",
+              "autoReferenced": true
+            },
+            "MudBlazor": {
+              "target": "Package",
+              "version": "[8.15.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.NETCore.App.Runtime.Mono.browser-wasm",
+              "version": "[9.0.19, 9.0.19]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/lib64/dotnet/sdk/10.0.111/PortableRuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "browser-wasm": {
+          "#import": []
+        }
+      }
+    }
+  }
+}
