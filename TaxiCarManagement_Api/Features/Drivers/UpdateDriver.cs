@@ -1,7 +1,8 @@
-﻿using TaxiCarManagement_Api.Common;
+using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Filters.DriverFilter;
 using TaxiCarManagement_Api.Infrastructure;
+using TaxiCarManagement_Api.ValueObject;
 
 namespace TaxiCarManagement_Api.Features.Drivers
 {
@@ -11,44 +12,78 @@ namespace TaxiCarManagement_Api.Features.Drivers
             Guid Id,
             string? DriverImagePath,
             string FullName,
-            string IdentityNumber,
+            string SureName,
+            string MotherName,
+            string PlaceOfBirth,
             DateTime DateOfBirth,
-            string Gender,
-            string FullAddress,
-            string PhoneNumber,
-            string? PhoneNumber2,
-            string? PhoneNumber3,
+            string Nationality,
+            MaritalStatus MaritalStatus,
+            string CurrentJob,
+            string Address,
+            string Locality,
+            string NearestLandMark,
+            string IdentityNumber,
             string LicenseNumber,
             DateTime LicenseExpireDate,
-            string CurrentJob);
+            string PassportNo,
+            DateTime PassportExpireDate,
+            string PlaceOfIssue,
+            string RegistrationNo,
+            string NationalNo,
+            string PhoneNumber,
+            string RelativePhoneNumber);
 
-        public async static Task<Result<bool>> Handler(UpdateDriverCommand command, IUnitOfWork unitOfWork)
+        public async static Task<IResult> Handler(UpdateDriverCommand command, IUnitOfWork unitOfWork)
         {
             var repo = unitOfWork.GetRepository<Driver>();
 
             var driver = await repo.GetByIdAsync(command.Id);
 
             if (driver is null)
-                return Result<bool>.FailureResult("السائق غير موجود");
+                return Results.BadRequest(Result<bool>.FailureResult("السائق غير موجود"));
 
-            driver.DriverImagePath = command.DriverImagePath;
-            driver.FullName = command.FullName;
-            driver.IdentityNumber = command.IdentityNumber;
-            driver.DateOfBirth = command.DateOfBirth;
-            driver.Gender = command.Gender;
-            driver.FullAddress = command.FullAddress;
-            driver.PhoneNumber = command.PhoneNumber;
-            driver.PhoneNumber2 = command.PhoneNumber2;
-            driver.PhoneNumber3 = command.PhoneNumber3;
-            driver.LicenseNumber = command.LicenseNumber;
-            driver.LicenseExpireDate = command.LicenseExpireDate;
-            driver.CurrentJob = command.CurrentJob;
+            try
+            {
+                driver.UpdatePersonalInfo(new PersonalInfo(
+                    fullName: command.FullName,
+                    sureName: command.SureName,
+                    motherName: command.MotherName,
+                    pob: command.PlaceOfBirth,
+                    dob: DateOnly.FromDateTime(command.DateOfBirth),
+                    nationality: command.Nationality,
+                    maritalStatus: command.MaritalStatus,
+                    currentJob: command.CurrentJob,
+                    driverImagePath: command.DriverImagePath ?? driver.PersonalInfo.DriverImagePath));
 
-            repo.Update(driver);
+                driver.UpdateAddressInfo(new AddressInfo(
+                    address: command.Address,
+                    locality: command.Locality,
+                    nearestLandMark: command.NearestLandMark));
 
-            await unitOfWork.CommitAsync();
+                driver.UpdateOfficialDocuments(new DocumentInfo(
+                    personalIdentity: command.IdentityNumber,
+                    liceneseIdentity: command.LicenseNumber,
+                    liceneseExpireAt: DateOnly.FromDateTime(command.LicenseExpireDate),
+                    passportNo: command.PassportNo,
+                    passportExpireAt: DateOnly.FromDateTime(command.PassportExpireDate),
+                    placeOfIssue: command.PlaceOfIssue,
+                    registrationNo: command.RegistrationNo,
+                    nationalNo: command.NationalNo));
 
-            return Result<bool>.SuccessResult(true, "تم التحديث");
+                driver.UpdateContactInfo(new ContactInfo(
+                    phoneNo: command.PhoneNumber,
+                    relativePhoneNo: command.RelativePhoneNumber));
+
+                repo.Update(driver);
+
+                await unitOfWork.CommitAsync();
+
+                return Results.Ok(Result<bool>.SuccessResult(true, "تم التحديث"));
+            }
+            catch (DomainException ex)
+            {
+                return Results.BadRequest(Result<bool>.FailureResult(ex.Message));
+            }
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)

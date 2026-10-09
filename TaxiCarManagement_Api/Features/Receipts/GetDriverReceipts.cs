@@ -31,7 +31,7 @@ namespace TaxiCarManagement_Api.Features.Receipts
                     .Take(request.RowsPerPage)
                     .Select(receipt => new ReceiptDto(
                         receipt.Id,
-                        receipt.Driver.FullName,
+                        receipt.Driver.PersonalInfo.FullName,
                         receipt.Description ?? "-",
                         receipt.Amount))
                     .ToListAsync();

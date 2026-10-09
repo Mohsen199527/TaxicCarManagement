@@ -20,7 +20,8 @@ namespace TaxiCarManagement_Api.Domain
             AddressInfo addressInfo,
             DocumentInfo officialDocuments,
             ContactInfo contactInfo,
-            List<Guid>? taxiCarIds = null)
+            List<Guid>? taxiCarIds = null,
+            DriverState driverState = DriverState.Pending)
         => new Driver
         {
             Id = Guid.NewGuid(),
@@ -29,7 +30,7 @@ namespace TaxiCarManagement_Api.Domain
             AddressInfo = addressInfo,
             ContactInfo = contactInfo,
             OfficialDocuments = officialDocuments,
-            DriverState = DriverState.Pending,
+            DriverState = driverState,
             TaxiCarIds = taxiCarIds ?? new List<Guid>()
         };
 

@@ -17,8 +17,7 @@ namespace TaxiCarManagement_Api.Filters.DriverFilter
                     cmd.IdentityNumber,
                     cmd.FullName,
                     cmd.PhoneNumber,
-                    cmd.PhoneNumber2 ?? string.Empty,
-                    cmd.PhoneNumber3 ?? string.Empty,
+                    cmd.RelativePhoneNumber,
                     cmd.LicenseNumber))
                 return Results.BadRequest("تاكد من البيانات غير موجوودة لدى سائق اخر");
 

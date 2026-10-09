@@ -19,9 +19,9 @@ namespace TaxiCarManagement_Api.Features.TaxiCars
 
                 var drivers = await unitOfWork.GetRepository<Driver>()
                     .FindAsync(d =>
-                        d.FullName.Contains(request.Keyword) &&
+                        d.PersonalInfo.FullName.Contains(request.Keyword) &&
                         (request.IsAssigned ? taxiCar.DriverIds.Contains(d.Id) : !taxiCar.DriverIds.Contains(d.Id)))
-                    .Select(driver => new Response(driver.Id, driver.FullName))
+                    .Select(driver => new Response(driver.Id, driver.PersonalInfo.FullName))
                     .ToListAsync();
 
                 return Result<IReadOnlyList<Response>>.SuccessResult(drivers);
