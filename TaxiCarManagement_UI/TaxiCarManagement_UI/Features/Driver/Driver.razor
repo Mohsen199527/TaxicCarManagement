@@ -1,10 +1,8 @@
 @page "/drivers"
 @using TaxiCarManagement_UI.Extensions
-@using TaxiCarManagement_UI.Services
 @rendermode InteractiveServer
 @inject IDriverService DriverService
 @inject ITaxiCarServices TaxiCarService
-@inject ISnackbar Snackbar
 
 <MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
     <MudGrid Spacing="4" Class="bento-grid">
@@ -12,7 +10,7 @@
         @* Row 1 - KPI tiles (bento small blocks) *@
         <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
             <CountTile Icon="@Icons.Material.Filled.Person" Count="@_totalDrivers.ToString("N0")"
-                       Descreption="اجمالي السائقين" Rate="@($"{_activeLicenses}/{_drivers.Count} نشط")" />
+                       Descreption="اجمالي السائقين" Rate="@($"{_activeCount}/{_drivers.Count} نشط")" />
         </MudItem>
         <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
             <CountTile Icon="@Icons.Material.Filled.Verified" Count="@_activeLicenses.ToString("N0")"
@@ -23,17 +21,207 @@
                        Descreption="رخص منتهية" Rate="@Percentage(_expiredLicenses, _drivers.Count)" />
         </MudItem>
         <MudItem xs="12" sm="6" md="6" lg="3" Class="bento-item">
-            <CountTile Icon="@Icons.Material.Filled.WatchLater" Count="@_expiringSoon.ToString("N0")"
-                       Descreption="تنتهي خلال ٣٠ يومًا" Rate="تنبيه" />
+            <CountTile Icon="@Icons.Material.Filled.EventNote" Count="@_pendingCount.ToString("N0")"
+                       Descreption="سائقون قيد الانتظار (Pending)" Rate="تنبيه" />
         </MudItem>
 
-    <MudItem xs="12">
-        <EventsTableTile Title="سجل السائقين" />
-    </MudItem>
-</MudGrid>
+        @* Row 2 - Drivers registry table (Domain.Driver fields) *@
+        <MudItem xs="12">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent>
+                    <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5">
+                        <MudText Typo="Typo.h3">سجل السائقين</MudText>
+                        <MudTextField T="string" Placeholder="بحث بالاسم / الهوية / الهاتف / الرخصة"
+                                      Value="@_keyword" ValueChanged="OnSearchChangedAsync"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                                      Immediate="true" Clearable="true" Style="max-width:340px;" />
+                    </MudStack>
 
-<MudFab 
-IconSize="Size.Large" 
-StartIcon="@Icons.Material.Filled.Add" 
-Color="Color.Primary" 
-Class="" />
+                    @if (_loadingTable)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+                    }
+                    else if (_drivers.Count == 0)
+                    {
+                        <MudText>لا يوجد سائقون مطابقون.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="@_drivers" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm"
+                                  OnRowClick="OnRowClicked">
+                            @* الأعمدة مطابقة لحقول الكيان الجذري Driver *@
+                            <HeaderContent>
+                                <MudTh>السائق</MudTh>
+                                <MudTh>الرقم الوطني/الهوية</MudTh>
+                                <MudTh>تاريخ الميلاد</MudTh>
+                                <MudTh>الجنسية</MudTh>
+                                <MudTh>العنوان</MudTh>
+                                <MudTh>الهاتف</MudTh>
+                                <MudTh>هاتف قريب</MudTh>
+                                <MudTh>رقم الرخصة</MudTh>
+                                <MudTh>انتهاء الرخصة</MudTh>
+                                <MudTh>الوظيفة</MudTh>
+                                <MudTh>الحالة</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd>
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                        <MudAvatar Image="@context.DriverImagePath" Size="Size.Small" />
+                                        <MudText>@context.FullName</MudText>
+                                    </MudStack>
+                                </MudTd>
+                                <MudTd>@context.IdentityNumber</MudTd>
+                                <MudTd>@context.DateOfBirth.ToString("yyyy/MM/dd")</MudTd>
+                                <MudTd>@context.Nationality</MudTd>
+                                <MudTd>@context.FullAddress</MudTd>
+                                <MudTd>@context.PhoneNumber</MudTd>
+                                <MudTd>@context.RelativePhoneNumber</MudTd>
+                                <MudTd>@context.LicenseNumber</MudTd>
+                                <MudTd>
+                                    <MudChip T="string" Size="Size.Small"
+                                             Color="@(IsExpired(context.LicenseExpireDate) ? Color.Error : Color.Success)">
+                                        @context.LicenseExpireDate.ToString("yyyy/MM/dd")
+                                    </MudChip>
+                                </MudTd>
+                                <MudTd>@context.CurrentJob</MudTd>
+                                <MudTd>
+                                    <MudChip T="string" Size="Size.Small" Color="@StateColor(context.DriverState)">
+                                        @context.DriverState.ToDriverState().ToArabicLabel()
+                                    </MudChip>
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+
+                        <MudStack Row Justify="Justify.Center" AlignItems="AlignItems.Center" Class="pt-4">
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                                           Disabled="@(_pageNo <= 1)" OnClick="PreviousPageAsync" />
+                            <MudText>@($"صفحة {_pageNo} من {Math.Max(_pageCount, 1)}")</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                                           Disabled="@(_pageNo >= _pageCount)" OnClick="NextPageAsync" />
+                        </MudStack>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+    </MudGrid>
+</MudContainer>
+
+<MudFab Href="/drivers/new" IconSize="Size.Large" StartIcon="@Icons.Material.Filled.Add"
+        Color="Color.Primary" Class="mud-bottom-sheet-fab" />
+
+@* ===== Driver detail dialog — separated into its own component (Features/Driver/DriverDetailDialog.razor) ===== *@
+<DriverDetailDialog @ref="_detailDialog" />
+
+@code {
+    // ---- Registry state (list rows = GetAllDrivers.DriverDto) ----
+    private List<DriverModel> _drivers = [];
+    private string _keyword = string.Empty;
+    private int _pageNo = 1;
+    private int _pageCount = 1;
+    private bool _loadingTable = true;
+    private string? _error;
+
+    // ---- KPIs derived from the domain model ----
+    private int _totalDrivers;
+    private int _activeCount;
+    private int _pendingCount;
+    private int _activeLicenses;
+    private int _expiredLicenses;
+
+    // ---- Detail dialog (separated component: DriverDetailDialog.razor) ----
+    private DriverDetailDialog? _detailDialog;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDriversAsync();
+        await LoadTotalsAsync();
+    }
+
+    private async Task LoadDriversAsync()
+    {
+        _loadingTable = true;
+        _error = null;
+
+        var result = await DriverService.GetAllDrivers(_keyword, _pageNo);
+
+        if (result.Success && result.Data is not null)
+        {
+            _drivers = result.Data.Drivers.Select(d => d.ToModel()).ToList();
+            _pageCount = Math.Max(result.Data.PageCount, 1);
+
+            _activeCount = _drivers.Count(d => d.DriverState.ToDriverState() == DriverState.Active);
+            _pendingCount = _drivers.Count(d => d.DriverState.ToDriverState() == DriverState.Pending);
+            _activeLicenses = _drivers.Count(d => !IsExpired(d.LicenseExpireDate));
+            _expiredLicenses = _drivers.Count(d => IsExpired(d.LicenseExpireDate));
+        }
+        else
+        {
+            _error = result.Message;
+        }
+
+        _loadingTable = false;
+    }
+
+    private async Task LoadTotalsAsync()
+    {
+        var result = await DriverService.GetAllDrivers(string.Empty, 1, int.MaxValue);
+
+        if (result.Success && result.Data is not null)
+            _totalDrivers = result.Data.Drivers.Count;
+    }
+
+    private async Task OnSearchChangedAsync(string keyword)
+    {
+        _keyword = keyword ?? string.Empty;
+        _pageNo = 1;
+        await LoadDriversAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (_pageNo > 1)
+        {
+            _pageNo--;
+            await LoadDriversAsync();
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (_pageNo < _pageCount)
+        {
+            _pageNo++;
+            await LoadDriversAsync();
+        }
+    }
+
+    private async Task OnRowClicked(TableRowClickEventArgs<DriverModel> args)
+    {
+        // Delegated to the separated dialog component (Features/Driver/DriverDetailDialog.razor)
+        if (_detailDialog is not null)
+            await _detailDialog.ShowAsync(args.Item.Id);
+    }
+
+    // ---- Helpers mirroring domain semantics ----
+    private static bool IsExpired(DateTime licenseExpireDate)
+        => licenseExpireDate.Date < DateTime.Today;
+
+    private static Color StateColor(string? driverState)
+        => driverState.ToDriverState() switch
+        {
+            DriverState.Active => Color.Success,
+            DriverState.Pending => Color.Warning,
+            DriverState.Inactive => Color.Default,
+            _ => Color.Default,
+        };
+
+    private static string Percentage(int part, int total)
+        => total == 0 ? "0%" : $"{Math.Round(part * 100.0 / total)}%";
+}

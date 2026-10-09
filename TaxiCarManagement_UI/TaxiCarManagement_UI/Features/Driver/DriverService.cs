@@ -1,6 +1,6 @@
 ﻿using TaxiCarManagement_UI.Common;
 using TaxiCarManagement_UI.Contracts.DTOs;
-using TaxiCarManagement_UI.Contracts.Models;
+using TaxiCarManagement_UI.Features.Driver;
 namespace TaxiCarManagement_UI.Services;
 
 public interface IDriverService
@@ -8,6 +8,7 @@ public interface IDriverService
     Task<Result<bool>> CreateDriverAsync(DriverModel driver);
     Task<Result<bool>> UpdateDriverAsync(DriverModel driver);
     Task<Result<GetAllDriversResponse>> GetAllDrivers(string keyword, int pageNo = 1, int rowsPerPage = 10);
+    Task<Result<DriverDetailDto>> GetDriverByIdAsync(Guid driverId);
     Task<Result<DriverBalanceDto>> GetDriverBalanceAsync(Guid driverId);
 
 }
@@ -20,7 +21,7 @@ public class DriverService(IHttpClientFactory httpClientFactory)
     {
         try
         {
-            var res = await _httpClient.PostAsJsonAsync("/create-driver", driver);
+            var res = await _httpClient.PostAsJsonAsync("/create-driver", driver.ToCreateRequest());
             var result = await res.Content.ReadFromJsonAsync<Result<bool>>();
 
             return result ?? throw new Exception("No response from server");
@@ -35,7 +36,7 @@ public class DriverService(IHttpClientFactory httpClientFactory)
     {
         try
         {
-            var res = await _httpClient.PutAsJsonAsync("/update-driver", driver);
+            var res = await _httpClient.PutAsJsonAsync("/update-driver", driver.ToUpdateRequest());
             var result = await res.Content.ReadFromJsonAsync<Result<bool>>();
 
             return result ?? throw new Exception("No response from server");
@@ -58,6 +59,21 @@ public class DriverService(IHttpClientFactory httpClientFactory)
         catch (Exception ex)
         {
             return Result<GetAllDriversResponse>.FailureResult(ex.Message);
+        }
+    }
+
+    public async Task<Result<DriverDetailDto>> GetDriverByIdAsync(Guid driverId)
+    {
+        try
+        {
+            var res = await _httpClient.GetFromJsonAsync<Result<DriverDetailDto>>(
+                $"/get-driver-by-id?id={driverId}");
+
+            return res ?? throw new Exception("No response from server");
+        }
+        catch (Exception ex)
+        {
+            return Result<DriverDetailDto>.FailureResult(ex.Message);
         }
     }
 
