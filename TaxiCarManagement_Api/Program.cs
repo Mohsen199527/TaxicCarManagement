@@ -35,8 +35,10 @@ app.UseHttpsRedirection();
 
 CreateDriver.MapEndpoint(app);
 UpdateDriver.MapEndpoint(app);
+DeleteDriver.MapEndpoint(app);
 AssignDriver.MapEndpoint(app);
 GetAllDrivers.MapEndpoint(app);
+GetDriverById.MapEndpoint(app);
 GetLookupDrivers.MapEndpoint(app);
 CreateCar.MapEndpoint(app);
 UpdateCar.MapEndpoint(app);

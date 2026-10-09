@@ -37,7 +37,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                     $"{lic.TaxiCar.ReferenceNumber}",
                     $"{lic.TaxiCar.SerialNumber}",
                     $"{lic.TaxiCar.PlateNumber}",
-                    $"{lic.Driver.FullName}",
+                    $"{lic.Driver.PersonalInfo.FullName}",
                     lic.LicenseState,
                     lic.HandOverState))
                 .ToListAsync();

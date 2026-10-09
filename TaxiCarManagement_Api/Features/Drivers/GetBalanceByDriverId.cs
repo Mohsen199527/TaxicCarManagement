@@ -1,5 +1,5 @@
-﻿using TaxiCarManagement_Api.Common;
-
+using Microsoft.EntityFrameworkCore;
+using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
 
@@ -14,26 +14,29 @@ namespace TaxiCarManagement_Api.Features.Drivers
             [AsParameters] Request request,
             IUnitOfWork unitOfWork)
         {
-            var driver = await unitOfWork
-                .GetRepository<Driver>()
-                .GetByIdAsync(request.DriverId);
+            var driver = await unitOfWork.GetRepository<Driver>().GetByIdAsync(request.DriverId);
 
             if (driver is null)
-                return Result<Response>.FailureResult("Driver not found");
+                return Result<Response>.FailureResult("السائق غير موجود");
 
             var transactions = unitOfWork
                 .GetRepository<Transaction>()
                 .FindAsync(t => t.DriverId == request.DriverId);
 
-            var balance = transactions.Sum(t => t.Debitor - t.Creditor);
-            var response = new Response(driver.Id, driver.FullName ?? "-", balance, DateTime.Now);
+            var balance = await transactions.SumAsync(t => t.Debitor - t.Creditor);
+
+            var lastTransactionAt = await transactions
+                .Select(t => (DateTime?)t.CreateDate)
+                .MaxAsync() ?? driver.CreateDate;
+
+            var response = new Response(driver.Id, driver.PersonalInfo.FullName, balance, lastTransactionAt);
 
             return Result<Response>.SuccessResult(response);
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapGet("/drivers/{driverId}/balance", Handler);
+            app.MapGet("/drivers/{driverId:guid}/balance", Handler);
         }
     }
 }

@@ -9,8 +9,8 @@ public record PersonalInfo
     string fullName,
     string sureName,
     string motherName,
-    string pob,
-    DateOnly dob,
+    string placeOfBirth,
+    DateOnly dateOfBirth,
     string nationality,
     MaritalStatus maritalStatus,
     string currentJob,
@@ -26,10 +26,10 @@ public record PersonalInfo
         if (string.IsNullOrWhiteSpace(motherName))
             throw new DomainException("حقل اسم الوالدة فارغ");
 
-        if (string.IsNullOrWhiteSpace(pob))
+        if (string.IsNullOrWhiteSpace(placeOfBirth))
             throw new DomainException("حقل مكان الولادة فارغ");
 
-        if (DateOnly.MinValue == dob)
+        if (DateOnly.MinValue == dateOfBirth)
             throw new DomainException("حقل تاريخ الميلاد فارغ");
 
         if (string.IsNullOrWhiteSpace(nationality))
@@ -45,8 +45,8 @@ public record PersonalInfo
         FullName = fullName;
         SureName = sureName;
         MotherName = motherName;
-        POB = pob;
-        DOB = dob;
+        POB = placeOfBirth;
+        DOB = dateOfBirth;
         Nationality = nationality;
         MaritalStatus = maritalStatus;
         CurrentJob = currentJob;
@@ -56,8 +56,8 @@ public record PersonalInfo
     public string FullName { get; }
     public string SureName { get; }
     public string MotherName { get; }
-    public string POB { get; }
-    public DateOnly DOB { get; }
+    public string POB { get; init; }
+    public DateOnly DOB { get; init; }
     public string Nationality { get; }
     public MaritalStatus MaritalStatus { get; }
     public string CurrentJob { get; }
