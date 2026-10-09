@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaxiCarManagement_Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ea4a01d4fe54ad6efb567b49dfed432938f18a2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+02f65625111780bf3789ef5355c0e8709694f155")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaxiCarManagement_Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaxiCarManagement_Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

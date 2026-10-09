@@ -4476,24 +4476,25 @@
     ]
   },
   "packageFolders": {
-    "/root/.nuget/packages/": {}
+    "/home/mohceneansari/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/workspace/TaxiCarManagement_Api/TaxiCarManagement_Api.csproj",
+      "projectUniqueName": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/TaxiCarManagement_Api.csproj",
       "projectName": "TaxiCarManagement_Api",
-      "projectPath": "/workspace/TaxiCarManagement_Api/TaxiCarManagement_Api.csproj",
-      "packagesPath": "/root/.nuget/packages/",
-      "outputPath": "/workspace/TaxiCarManagement_Api/obj/",
+      "projectPath": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/TaxiCarManagement_Api.csproj",
+      "packagesPath": "/home/mohceneansari/.nuget/packages/",
+      "outputPath": "/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/root/.nuget/NuGet/NuGet.Config"
+        "/home/mohceneansari/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
+        "/usr/lib64/dotnet/library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -4512,7 +4513,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "9.0.300"
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net9.0": {
@@ -4554,6 +4555,12 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.NETCore.App.Host.linux-x64",
+            "version": "[9.0.19, 9.0.19]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -4562,7 +4569,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/tmp/dotnet/sdk/9.0.318/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/usr/lib64/dotnet/sdk/10.0.111/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

@@ -24,9 +24,9 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string NearestLandMark,
             string IdentityNumber,
             string LicenseNumber,
-            DateTime LicenseExpireDate,
+            DateOnly LicenseExpireDate,
             string PassportNo,
-            DateTime PassportExpireDate,
+            DateOnly PassportExpireDate,
             string PlaceOfIssue,
             string RegistrationNo,
             string NationalNo,
@@ -63,9 +63,9 @@ namespace TaxiCarManagement_Api.Features.Drivers
                 driver.UpdateOfficialDocuments(new DocumentInfo(
                     personalIdentity: command.IdentityNumber,
                     liceneseIdentity: command.LicenseNumber,
-                    liceneseExpireAt: DateOnly.FromDateTime(command.LicenseExpireDate),
+                    liceneseExpireAt: command.LicenseExpireDate,
                     passportNo: command.PassportNo,
-                    passportExpireAt: DateOnly.FromDateTime(command.PassportExpireDate),
+                    passportExpireAt: command.PassportExpireDate,
                     placeOfIssue: command.PlaceOfIssue,
                     registrationNo: command.RegistrationNo,
                     nationalNo: command.NationalNo));

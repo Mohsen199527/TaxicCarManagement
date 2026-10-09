@@ -16,13 +16,13 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string? DriverImagePath,
             string FullName,
             string IdentityNumber,
-            DateTime DateOfBirth,
+            DateOnly DateOfBirth,
             string Nationality,
             string FullAddress,
             string PhoneNumber,
             string? RelativePhoneNumber,
             string LicenseNumber,
-            DateTime LicenseExpireDate,
+            DateOnly LicenseExpireDate,
             string CurrentJob,
             string DriverState);
 
@@ -55,13 +55,13 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     driver.PersonalInfo.DriverImagePath,
                     driver.PersonalInfo.FullName,
                     driver.OfficialDocuments.PersonalIdentity,
-                    driver.PersonalInfo.DOB.ToDateTime(TimeOnly.MinValue),
+                    driver.PersonalInfo.DOB,
                     driver.PersonalInfo.Nationality,
                     driver.AddressInfo.Address,
                     driver.ContactInfo.PhoneNo,
                     driver.ContactInfo.RelativePhoneNo,
                     driver.OfficialDocuments.LiceneseIdentity,
-                    driver.OfficialDocuments.LiceneseExpireAt.ToDateTime(TimeOnly.MinValue),
+                    driver.OfficialDocuments.LiceneseExpireAt,
                     driver.PersonalInfo.CurrentJob,
                     driver.DriverState.ToString()))
                 .ToListAsync();
