@@ -8,7 +8,7 @@ using TaxiCarManagement_Api.Infrastructure;
 
 #nullable disable
 
-namespace TaxiCarManagement_Api.infrastructure.Migrations
+namespace TaxiCarManagement_Api.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
@@ -59,59 +59,22 @@ namespace TaxiCarManagement_Api.infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ApprovedBy")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("CurrentJob")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DriverImagePath")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("DriverState")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("FullAddress")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("FullName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("Gender")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("IdentityNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("LicenseExpireDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("LicenseNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("PhoneNumber")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("PhoneNumber2")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("PhoneNumber3")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
 
                     b.PrimitiveCollection<string>("TaxiCarIds")
                         .IsRequired()
@@ -122,7 +85,7 @@ namespace TaxiCarManagement_Api.infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Drivers");
+                    b.ToTable("Drivers", (string)null);
                 });
 
             modelBuilder.Entity("TaxiCarManagement_Api.Domain.Receipt", b =>
@@ -292,6 +255,198 @@ namespace TaxiCarManagement_Api.infrastructure.Migrations
                     b.HasIndex("DriverId");
 
                     b.ToTable("Transactions");
+                });
+
+            modelBuilder.Entity("TaxiCarManagement_Api.Domain.Driver", b =>
+                {
+                    b.OwnsOne("TaxiCarManagement_Api.ValueObject.AddressInfo", "AddressInfo", b1 =>
+                        {
+                            b1.Property<Guid>("DriverId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("Address");
+
+                            b1.Property<string>("Locality")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Locality");
+
+                            b1.Property<string>("NearestLandMark")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("NearestLandMark");
+
+                            b1.HasKey("DriverId");
+
+                            b1.ToTable("Drivers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DriverId");
+                        });
+
+                    b.OwnsOne("TaxiCarManagement_Api.ValueObject.ContactInfo", "ContactInfo", b1 =>
+                        {
+                            b1.Property<Guid>("DriverId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("PhoneNo")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("nvarchar(20)")
+                                .HasColumnName("PhoneNumber");
+
+                            b1.Property<string>("RelativePhoneNo")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("nvarchar(20)")
+                                .HasColumnName("RelativePhoneNumber");
+
+                            b1.HasKey("DriverId");
+
+                            b1.ToTable("Drivers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DriverId");
+                        });
+
+                    b.OwnsOne("TaxiCarManagement_Api.ValueObject.DocumentInfo", "OfficialDocuments", b1 =>
+                        {
+                            b1.Property<Guid>("DriverId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateOnly>("LiceneseExpireAt")
+                                .HasColumnType("date")
+                                .HasColumnName("LicenseExpireDate");
+
+                            b1.Property<string>("LiceneseIdentity")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("LicenseNumber");
+
+                            b1.Property<string>("NationalNo")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("NationalNo");
+
+                            b1.Property<DateOnly>("PassportExpireAt")
+                                .HasColumnType("date")
+                                .HasColumnName("PassportExpireDate");
+
+                            b1.Property<string>("PassportNo")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("PassportNo");
+
+                            b1.Property<string>("PersonalIdentity")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("IdentityNumber");
+
+                            b1.Property<string>("PlaceOfIssue")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("PlaceOfIssue");
+
+                            b1.Property<string>("RegistrationNo")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("RegistrationNo");
+
+                            b1.HasKey("DriverId");
+
+                            b1.ToTable("Drivers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DriverId");
+                        });
+
+                    b.OwnsOne("TaxiCarManagement_Api.ValueObject.PersonalInfo", "PersonalInfo", b1 =>
+                        {
+                            b1.Property<Guid>("DriverId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("CurrentJob")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("CurrentJob");
+
+                            b1.Property<DateOnly>("DOB")
+                                .HasColumnType("date")
+                                .HasColumnName("DOB");
+
+                            b1.Property<string>("DriverImagePath")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("DriverImagePath");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("FullName");
+
+                            b1.Property<string>("MaritalStatus")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("nvarchar(50)")
+                                .HasColumnName("MaritalStatus");
+
+                            b1.Property<string>("MotherName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("MotherName");
+
+                            b1.Property<string>("Nationality")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Nationality");
+
+                            b1.Property<string>("POB")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("POB");
+
+                            b1.Property<string>("SureName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("SureName");
+
+                            b1.HasKey("DriverId");
+
+                            b1.ToTable("Drivers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DriverId");
+                        });
+
+                    b.Navigation("AddressInfo")
+                        .IsRequired();
+
+                    b.Navigation("ContactInfo")
+                        .IsRequired();
+
+                    b.Navigation("OfficialDocuments")
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TaxiCarManagement_Api.Domain.Receipt", b =>

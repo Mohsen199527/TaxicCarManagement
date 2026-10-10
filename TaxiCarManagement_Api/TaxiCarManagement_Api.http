@@ -1,32 +1,76 @@
-@TaxiCarManagement_Api_HostAddress = http://localhost:5066
+    @TaxiCarManagement_Api_HostAddress = http://localhost:5066
 
-GET {{TaxiCarManagement_Api_HostAddress}}/get-all-drivers?keyword=&pageno=1&rowsperpage=30
-Accept: application/json
+# GET {{TaxiCarManagement_Api_HostAddress}}/get-all-drivers?keyword=&pageno=1&rowsperpage=30
+# Accept: application/json
 
-###
+# ###
 
-GET {{TaxiCarManagement_Api_HostAddress}}/drivers/f3448793-a12f-413d-9247-08de7b959a43/balance
-Accept: application/json
+# GET {{TaxiCarManagement_Api_HostAddress}}/drivers/f3448793-a12f-413d-9247-08de7b959a43/balance
+# Accept: application/json
 
-###
+# ###
 
 POST {{TaxiCarManagement_Api_HostAddress}}/create-driver
 Content-Type: application/json
 Accept: application/json
 
 {
-  "driverImagePath": "images/drivers/driver1.jpg",
-  "fullName": "Ahmed Mohamed",
-  "identityNumber": "119950123456",
-  "dateOfBirth": "1995-01-15T00:00:00",
-  "gender": "Male",
-  "fullAddress": "Tripoli - Libya",
-  "phoneNumber": "0912345678",
-  "phoneNumber2": "0923456789",
-  "phoneNumber3": null,
-  "licenseNumber": "DL-458796",
-  "licenseExpireDate": "2028-05-01T00:00:00",
-  "currentJob": "Taxi Driver"
+"driverImagePath": "images/drivers/driver-001.png",
+"fullName": "Mohamed Ahmed",
+"sureName": "Al-Misrati",
+"motherName": "Fatima Ali",
+"pob": "Tripoli",
+"dob": "1995-06-15",
+"nationality": "Libyan",
+"maritalStatus": 1,
+"currentJob": "Driver",
+"address": "Tripoli",
+"locality": "Al-Andalus",
+"nearestLandMark": "Near the central hospital",
+"identityNumber": "123456789",
+"licenseNumber": "LIC-2026-001",
+"licenseExpireDate": "2028-12-31",
+"passportNo": "P1234567",
+"passportExpireDate": "2030-05-20",
+"placeOfIssue": "Tripoli",
+"registrationNo": "REG-2026-001",
+"nationalNo": "119950123456",
+"phoneNumber": "0911234567",
+"relativePhoneNumber": "0921234567"
+}
+
+### Update Driver
+PUT {{TaxiCarManagement_Api_HostAddress}}/update-driver
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "936af329-f17a-45ee-907e-d3badfd7faa3",
+  "driverImagePath": null,
+  "fullName": "Mohamed Ahmed",
+  "sureName": "Al-Misrati",
+  "motherName": "Yasmina Ali",
+  "pob": "Tripoli",
+  "dob": "1995-06-15T00:00:00",
+  "nationality": "Libyan",
+  "maritalStatus": 2,
+  "currentJob": "Driver",
+  "address": "Tripoli",
+  "locality": "Al-Andalus",
+  "nearestLandMark": "Near the central hospital",
+  "identityNumber": "123456789",
+  "licenseNumber": "LIC-2026-001",
+  "licenseExpireDate": "2028-12-31",
+  "passportNo": "P1234567",
+  "passportExpireDate": "2030-05-20",
+  "placeOfIssue": "Tripoli",
+  "registrationNo": "REG-2026-001",
+  "nationalNo": "119950123456",
+  "phoneNumber": "0911234567",
+  "relativePhoneNumber": "0921234567"
 }
 
 ###
+
+DELETE  {{TaxiCarManagement_Api_HostAddress}}/delete-driver/936af329-f17a-45ee-907e-d3badfd7faa3
+Accept: application/json

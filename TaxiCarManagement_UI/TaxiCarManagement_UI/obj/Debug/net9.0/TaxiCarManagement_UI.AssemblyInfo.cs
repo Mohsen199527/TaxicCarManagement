@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TaxiCarManagement_UI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0015f50b69158ee7de11d90bc1cbab6fa9ef32f4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5b53ff67a41a5b508f2466a60d9cd09955253bc1")]
 [assembly: System.Reflection.AssemblyProductAttribute("TaxiCarManagement_UI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TaxiCarManagement_UI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

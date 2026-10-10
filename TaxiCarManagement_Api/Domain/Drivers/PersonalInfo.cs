@@ -5,6 +5,17 @@ namespace TaxiCarManagement_Api.ValueObject;
 
 public record PersonalInfo
 {
+    PersonalInfo()
+    {
+        FullName = null!;
+        SureName = null!;
+        MotherName = null!;
+        POB = null!;
+        DOB = default;
+        Nationality = null!;
+        CurrentJob = null!;
+        DriverImagePath = null!;
+    }
     public PersonalInfo(
     string fullName,
     string sureName,

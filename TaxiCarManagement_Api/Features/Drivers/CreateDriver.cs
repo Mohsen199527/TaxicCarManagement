@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Filters.DriverFilter;
@@ -13,8 +14,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string FullName,
             string SureName,
             string MotherName,
-            string PlaceOfBirth,
-            DateOnly DateOfBirth,
+            string POB,
+            DateOnly DOB,
             string Nationality,
             MaritalStatus MaritalStatus,
             string CurrentJob,
@@ -32,7 +33,9 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string PhoneNumber,
             string RelativePhoneNumber);
 
-        public async static Task<IResult> Handler(CreateDriverCommand command, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler(
+            [FromBody] CreateDriverCommand command,
+            [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
@@ -41,8 +44,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
                         fullName: command.FullName,
                         sureName: command.SureName,
                         motherName: command.MotherName,
-                        pob: command.PlaceOfBirth,
-                        dob: command.DateOfBirth,
+                        pob: command.POB,
+                        dob: command.DOB,
                         nationality: command.Nationality,
                         maritalStatus: command.MaritalStatus,
                         currentJob: command.CurrentJob,
@@ -64,17 +67,15 @@ namespace TaxiCarManagement_Api.Features.Drivers
                         phoneNo: command.PhoneNumber,
                         relativePhoneNo: command.RelativePhoneNumber));
 
-                driver.Approved();
-
                 await unitOfWork.GetRepository<Driver>().AddAsync(driver);
 
                 await unitOfWork.CommitAsync();
 
-                return Results.Ok(Result<Guid>.SuccessResult(driver.Id, "تم ادراج"));
+                return Result<bool>.SuccessResult(true, "تم ادراج");
             }
             catch (DomainException ex)
             {
-                return Results.BadRequest(Result<bool>.FailureResult(ex.Message));
+                return Result<bool>.FailureResult(ex.Message);
             }
         }
 

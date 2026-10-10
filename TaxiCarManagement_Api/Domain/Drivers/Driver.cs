@@ -11,7 +11,8 @@ namespace TaxiCarManagement_Api.Domain
         public required ContactInfo ContactInfo { get; set; }
         public DriverState DriverState { get; set; }
         public bool IsApproved { get; set; }
-        public Guid ApprovedBy { get; set; }
+        public Guid? ApprovedBy { get; set; }
+        public DateTime? ApprovedAt { get; set; }
 
         public List<Guid> TaxiCarIds { get; set; } = [];
 
@@ -54,14 +55,24 @@ namespace TaxiCarManagement_Api.Domain
             OfficialDocuments = officialDocuments;
         }
 
-        public void Approved()  
+        public void Approved(Guid approverId, DateTime approvedAt)
         {
+            if (approverId == Guid.Empty)
+                throw new DomainException("approver id is empty");
+
+            ApprovedAt = approvedAt;
+            ApprovedBy = approverId;
             IsApproved = true;
             DriverState = DriverState.Active;
         }
 
-        public void NoApproved()
+        public void NoApproved(Guid approverId, DateTime approvedAt)
         {
+            if (approverId == Guid.Empty)
+                throw new DomainException("approver id is empty");
+
+            ApprovedAt = approvedAt;
+            ApprovedBy = approverId;
             IsApproved = false;
             DriverState = DriverState.Inactive;
         }

@@ -34,8 +34,8 @@ public class PersonalInfoModel
     public string FullName { get; set; } = string.Empty;
     public string SureName { get; set; } = string.Empty;
     public string MotherName { get; set; } = string.Empty;
-    public string PlaceOfBirth { get; set; } = string.Empty;
-    public DateTime DateOfBirth { get; set; } = DateTime.Today;
+    public DateOnly POB { get; set; }
+    public DateOnly DOB { get; set; } 
     public string Nationality { get; set; } = string.Empty;
     public MaritalStatus MaritalStatus { get; set; } = MaritalStatus.Single;
     public string CurrentJob { get; set; } = string.Empty;
@@ -116,10 +116,10 @@ public class DriverModel
     public ContactInfoModel ContactInfo { get; set; } = new();
 
     // ---- Convenience accessors mirroring the aggregate's value objects ----
-    public DateTime DateOfBirth
+    public DateOnly DateOfBirth
     {
-        get => PersonalInfo.DateOfBirth;
-        set => PersonalInfo.DateOfBirth = value;
+        get => PersonalInfo.DOB;
+        set => PersonalInfo.DOB = value;
     }
 
     public MaritalStatus MaritalStatus

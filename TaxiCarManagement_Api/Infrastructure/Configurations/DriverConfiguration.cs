@@ -37,12 +37,11 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
                     .IsRequired();
 
                 p.Property(x => x.POB)
-                    .HasColumnName("PlaceOfBirth")
-                    .HasMaxLength(200)
+                    .HasColumnName("POB")
                     .IsRequired();
 
                 p.Property(x => x.DOB)
-                    .HasColumnName("DateOfBirth")
+                    .HasColumnName("DOB")
                     .IsRequired();
 
                 p.Property(x => x.Nationality)
@@ -152,6 +151,8 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
                 .IsRequired();
 
             entity.Property(d => d.ApprovedBy);
+
+            entity.Property(d => d.ApprovedAt);
 
             entity.Property(d => d.CreateDate)
                 .IsRequired();

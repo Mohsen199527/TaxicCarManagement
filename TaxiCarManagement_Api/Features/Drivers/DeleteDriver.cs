@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
@@ -7,35 +8,37 @@ namespace TaxiCarManagement_Api.Features.Drivers
 {
     public static class DeleteDriver
     {
-        public record DeleteDriverCommand(Guid Id);
 
-        public async static Task<IResult> Handler(DeleteDriverCommand command, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler(
+            [FromRoute] Guid id,
+            [FromServices] IUnitOfWork unitOfWork)
         {
-            var driver = await unitOfWork
-                .GetRepository<Driver>()
-                .GetByIdAsync(command.Id);
+            try
+            {
+                var driver = await unitOfWork
+                    .GetRepository<Driver>()
+                    .GetByIdAsync(id);
 
-            if (driver is null)
-                return Results.BadRequest(Result<bool>.FailureResult("السائق غير موجود"));
+                if (driver is null)
+                    return Result<bool>.FailureResult("السائق غير موجود");
 
-            var hasTransactions = await unitOfWork
-                .GetRepository<Transaction>()
-                .FindAsync(t => t.DriverId == command.Id)
-                .AnyAsync();
 
-            if (driver.TaxiCarIds.Count > 0 || hasTransactions)
-                return Results.BadRequest(Result<bool>.FailureResult("لا يمكن حذف سائق مرتبط بسيارات أو معاملات، قم بإلغاء التعيينات أولاً"));
+                unitOfWork.GetRepository<Driver>().Remove(driver);
 
-            unitOfWork.GetRepository<Driver>().Remove(driver);
+                await unitOfWork.CommitAsync();
 
-            await unitOfWork.CommitAsync();
+                return Result<bool>.SuccessResult(true, "تم حذف السائق");
 
-            return Results.Ok(Result<bool>.SuccessResult(true, "تم الحذف"));
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.FailureResult(ex.Message);
+            }
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapDelete("/delete-driver", Handler);
+            app.MapDelete("/delete-driver/{id:guid}", Handler);
         }
     }
 }

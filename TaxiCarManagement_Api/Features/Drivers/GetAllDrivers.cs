@@ -16,7 +16,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string? DriverImagePath,
             string FullName,
             string IdentityNumber,
-            DateOnly DateOfBirth,
+            DateOnly DOB,
             string Nationality,
             string FullAddress,
             string PhoneNumber,

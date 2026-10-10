@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Filters.DriverFilter;
@@ -14,8 +15,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string FullName,
             string SureName,
             string MotherName,
-            string PlaceOfBirth,
-            DateTime DateOfBirth,
+            string POB,
+            DateTime DOB,
             string Nationality,
             MaritalStatus MaritalStatus,
             string CurrentJob,
@@ -33,14 +34,16 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string PhoneNumber,
             string RelativePhoneNumber);
 
-        public async static Task<IResult> Handler(UpdateDriverCommand command, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler(
+            [FromBody] UpdateDriverCommand command, 
+            [FromServices] IUnitOfWork unitOfWork)
         {
             var repo = unitOfWork.GetRepository<Driver>();
 
             var driver = await repo.GetByIdAsync(command.Id);
 
             if (driver is null)
-                return Results.BadRequest(Result<bool>.FailureResult("السائق غير موجود"));
+                return Result<bool>.FailureResult("السائق غير موجود");
 
             try
             {
@@ -48,8 +51,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     fullName: command.FullName,
                     sureName: command.SureName,
                     motherName: command.MotherName,
-                    pob: command.PlaceOfBirth,
-                    dob: DateOnly.FromDateTime(command.DateOfBirth),
+                    pob: command.POB,
+                    dob: DateOnly.FromDateTime(command.DOB),
                     nationality: command.Nationality,
                     maritalStatus: command.MaritalStatus,
                     currentJob: command.CurrentJob,
@@ -78,11 +81,11 @@ namespace TaxiCarManagement_Api.Features.Drivers
 
                 await unitOfWork.CommitAsync();
 
-                return Results.Ok(Result<bool>.SuccessResult(true, "تم التحديث"));
+                return Result<bool>.SuccessResult(true, "تم التحديث");
             }
             catch (DomainException ex)
             {
-                return Results.BadRequest(Result<bool>.FailureResult(ex.Message));
+                return Result<bool>.FailureResult(ex.Message);
             }
         }
 

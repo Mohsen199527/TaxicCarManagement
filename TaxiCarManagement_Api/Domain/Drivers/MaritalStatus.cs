@@ -2,8 +2,8 @@ namespace TaxiCarManagement_Api.Domain;
 
 public enum MaritalStatus
 {
-    Single,
-    Married,
-    Divorced,
-    Widowed
+    Single = 1,
+    Married = 2,
+    Divorced = 3,
+    Widowed = 4
 }
