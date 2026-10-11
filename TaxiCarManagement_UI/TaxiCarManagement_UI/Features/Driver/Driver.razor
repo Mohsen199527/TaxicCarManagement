@@ -1,8 +1,12 @@
 @page "/drivers"
 @using TaxiCarManagement_UI.Extensions
+@using TaxiCarManagement_UI.Services
+@using TaxiCarManagement_UI.Contracts.Models
 @rendermode InteractiveServer
 @inject IDriverService DriverService
 @inject ITaxiCarServices TaxiCarService
+@inject ICarServices CarService
+@inject ISnackbar Snackbar
 
 <MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
     <MudGrid Spacing="4" Class="bento-grid">
@@ -68,6 +72,7 @@
                                 <MudTh>انتهاء الرخصة</MudTh>
                                 <MudTh>الوظيفة</MudTh>
                                 <MudTh>الحالة</MudTh>
+                                <MudTh>إجراءات</MudTh>
                             </HeaderContent>
                             <RowTemplate>
                                 <MudTd>
@@ -92,8 +97,42 @@
                                 <MudTd>@context.CurrentJob</MudTd>
                                 <MudTd>
                                     <MudChip T="string" Size="Size.Small" Color="@StateColor(context.DriverState)">
-                                        @context.DriverState.ToDriverState().ToArabicLabel()
+                                        @context.State.ToArabicLabel()
                                     </MudChip>
+                                </MudTd>
+                                <MudTd @onclick:stopPropagation="true">
+                                    <MudTooltip Text="عرض الملف الكامل والرصيد">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small"
+                                                       OnClick="@(() => OpenDetailAsync(context.Id))" />
+                                    </MudTooltip>
+                                    @if (context.State == DriverState.Pending)
+                                    {
+                                        @* ApproveDriver / RejectDriver *@
+                                        <MudTooltip Text="موافقة على السائق">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Verified" Size="Size.Small"
+                                                           Color="Color.Success"
+                                                           OnClick="@(() => ApproveAsync(context))" />
+                                        </MudTooltip>
+                                        <MudTooltip Text="رفض السائق">
+                                            <MudIconButton Icon="@Icons.Material.Filled.Block" Size="Size.Small"
+                                                           Color="Color.Error"
+                                                           OnClick="@(() => RejectAsync(context))" />
+                                        </MudTooltip>
+                                    }
+                                    <MudTooltip Text="تعديل بيانات السائق">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small"
+                                                       OnClick="@(() => OpenEditAsync(context.Id))" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="إسناد سيارة أجرة">
+                                        <MudIconButton Icon="@Icons.Material.Filled.DirectionsCar" Size="Size.Small"
+                                                       Color="Color.Info"
+                                                       OnClick="@(() => OpenAssignAsync(context))" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="حذف السائق">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                                                       Color="Color.Error"
+                                                       OnClick="@(() => DeleteAsync(context))" />
+                                    </MudTooltip>
                                 </MudTd>
                             </RowTemplate>
                         </MudTable>
@@ -113,11 +152,48 @@
     </MudGrid>
 </MudContainer>
 
-<MudFab Href="/drivers/new" IconSize="Size.Large" StartIcon="@Icons.Material.Filled.Add"
-        Color="Color.Primary" Class="mud-bottom-sheet-fab" />
+@* ===== زر عائم لإنشاء سائق جديد (CreateDriver) ===== *@
+<MudFab IconSize="Size.Large" StartIcon="@Icons.Material.Filled.Add"
+        Color="Color.Primary" Class="mud-bottom-sheet-fab"
+        aria-label="تسجيل سائق جديد" OnClick="OpenCreateDialog" />
 
-@* ===== Driver detail dialog — separated into its own component (Features/Driver/DriverDetailDialog.razor) ===== *@
-<DriverDetailDialog @ref="_detailDialog" />
+@* ===== Driver detail dialog (ملف كامل + رصيد + موافقة/رفض) ===== *@
+<DriverDetailDialog @ref="_detailDialog" OnStateChanged="LoadDriversAsync" />
+
+@* ===== Create / Edit driver dialog (CreateDriver / UpdateDriver) ===== *@
+<DriverFormDialog @ref="_formDialog" OnSaved="OnSavedAsync" />
+
+@* ===== Assign taxi car dialog (AssignTaxiCar) ===== *@
+<AssignTaxiCarDialog @ref="_assignDialog" OnSaved="OnSavedAsync" />
+
+@* ===== Delete confirmation dialog (DeleteDriver) ===== *@
+<MudDialog @bind-Visible="_deleteOpen" Options="@_confirmOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">تأكيد حذف السائق</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText>
+            هل أنت متأكد من حذف السائق <b>@(_toDelete?.FullName)</b>؟
+            @if (_toDelete is not null && _toDelete.State == DriverState.Active)
+            {
+                <br />
+                <MudText Color="Color.Warning" Class="pt-2">
+                    تنبيه: هذا السائق نشط وقد تكون له سيارات مسندة — الحذف نهائي.
+                </MudText>
+            }
+        </MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => _deleteOpen = false)">إلغاء</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="ConfirmDeleteAsync" Disabled="_deleting">
+            @if (_deleting)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+            حذف نهائي
+        </MudButton>
+    </DialogActions>
+</MudDialog>
 
 @code {
     // ---- Registry state (list rows = GetAllDrivers.DriverDto) ----
@@ -137,6 +213,26 @@
 
     // ---- Detail dialog (separated component: DriverDetailDialog.razor) ----
     private DriverDetailDialog? _detailDialog;
+
+    // ---- Create/Edit form dialog (DriverFormDialog.razor) ----
+    private DriverFormDialog? _formDialog;
+
+    // ---- Assign taxi car dialog (AssignTaxiCarDialog.razor) ----
+    private AssignTaxiCarDialog? _assignDialog;
+
+    // ---- Delete confirmation state (DeleteDriver) ----
+    private bool _deleteOpen;
+    private bool _deleting;
+    private DriverModel? _toDelete;
+
+    private readonly MudBlazor.DialogOptions _confirmOptions = new()
+    {
+        MaxWidth = MaxWidth.ExtraSmall,
+        FullWidth = true,
+        CloseButton = false,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -209,9 +305,118 @@
             await _detailDialog.ShowAsync(args.Item.Id);
     }
 
+    // ==================== Feature actions — تغطي كل نقاط نهاية Drivers في الـ API ====================
+
+    /// <summary>CreateDriver — فتح نموذج تسجيل سائق جديد.</summary>
+    private void OpenCreateDialog() => _formDialog?.OpenCreate();
+
+    /// <summary>UpdateDriver — تحميل التفاصيل ثم فتح نموذج التعديل.</summary>
+    private async Task OpenEditAsync(Guid driverId)
+    {
+        if (_formDialog is not null)
+            await _formDialog.OpenEditAsync(driverId);
+    }
+
+    /// <summary>عرض الملف الكامل + الرصيد عبر DriverDetailDialog.</summary>
+    private async Task OpenDetailAsync(Guid driverId)
+    {
+        if (_detailDialog is not null)
+            await _detailDialog.ShowAsync(driverId);
+    }
+
+    /// <summary>AssignTaxiCar — إسناد سيارة أجرة للسائق.</summary>
+    private void OpenAssignAsync(DriverModel driver)
+        => _assignDialog?.Open(driver.Id, driver.FullName);
+
+    /// <summary>ApproveDriver — تمت الموافقة (Pending → Active).</summary>
+    private async Task ApproveAsync(DriverModel driver)
+    {
+        // الموافقة متاحة فقط للسائقين قيد الانتظار (Pending) — مطابق لقاعدة Domain.Driver.Approved
+        if (driver.State != DriverState.Pending)
+        {
+            Snackbar.Add("لا يمكن الموافقة على هذا السائق: الموافقة متاحة فقط للسائقين قيد الانتظار (Pending).", Severity.Warning);
+            await OnSavedAsync();
+            return;
+        }
+
+        var result = await DriverService.ApproveDriverAsync(driver.Id);
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message, Severity.Success);
+            await OnSavedAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+    }
+
+    /// <summary>RejectDriver — رفض السائق (Pending → Inactive).</summary>
+    private async Task RejectAsync(DriverModel driver)
+    {
+        // الرفض متاح فقط للسائقين قيد الانتظار (Pending) — مطابق لقاعدة Domain.Driver.Rejected
+        if (driver.State != DriverState.Pending)
+        {
+            Snackbar.Add("لا يمكن رفض هذا السائق: الرفض متاح فقط للسائقين قيد الانتظار (Pending).", Severity.Warning);
+            await OnSavedAsync();
+            return;
+        }
+
+        var result = await DriverService.RejectDriverAsync(driver.Id);
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message, Severity.Info);
+            await OnSavedAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+    }
+
+    /// <summary>DeleteDriver — طلب التأكيد قبل الحذف.</summary>
+    private void DeleteAsync(DriverModel driver)
+    {
+        _toDelete = driver;
+        _deleteOpen = true;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (_toDelete is null) return;
+
+        _deleting = true;
+
+        var result = await DriverService.DeleteDriverAsync(_toDelete.Id);
+
+        _deleting = false;
+        _deleteOpen = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message, Severity.Success);
+            await OnSavedAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+
+        _toDelete = null;
+    }
+
+    /// <summary>بعد أي عملية إنشاء/تحديث/إسناد: إعادة تحميل القائمة والإجماليات.</summary>
+    private async Task OnSavedAsync()
+    {
+        await LoadDriversAsync();
+        await LoadTotalsAsync();
+    }
+
     // ---- Helpers mirroring domain semantics ----
-    private static bool IsExpired(DateTime licenseExpireDate)
-        => licenseExpireDate.Date < DateTime.Today;
+    private static bool IsExpired(DateOnly licenseExpireDate)
+        => licenseExpireDate < DateOnly.FromDateTime(DateTime.Today);
 
     private static Color StateColor(string? driverState)
         => driverState.ToDriverState() switch

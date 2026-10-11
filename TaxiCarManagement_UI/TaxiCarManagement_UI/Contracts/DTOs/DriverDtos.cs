@@ -2,32 +2,33 @@ using TaxiCarManagement_UI.Features.Driver;
 
 namespace TaxiCarManagement_UI.Contracts.DTOs
 {
-    /// <summary>سطر قائمة السائقين — يقابل GetAllDrivers.DriverDto في الـ API</summary>
+    /// <summary>سطر قائمة السائقين — يقابل GetAllDrivers.DriverDto في الـ API (DOB/LicenseExpireDate = DateOnly)</summary>
     public record DriverDto(
         Guid Id,
         string? DriverImagePath,
         string FullName,
         string IdentityNumber,
-        DateTime DateOfBirth,
+        DateOnly DOB,
         string Nationality,
         string FullAddress,
         string PhoneNumber,
         string? RelativePhoneNumber,
         string LicenseNumber,
-        DateTime LicenseExpireDate,
+        DateOnly LicenseExpireDate,
         string CurrentJob,
         string DriverState);
 
     public record GetAllDriversResponse(IReadOnlyList<DriverDto> Drivers, int PageCount);
 
-    /// <summary>أمر إنشاء سائق — يطابق CreateDriver.CreateDriverCommand في الـ API</summary>
+    /// <summary>أمر إنشاء سائق — يطابق CreateDriver.CreateDriverCommand في الـ API حرفيًا (POB/DOB وتواريخ DateOnly)</summary>
     public record CreateDriverRequest(
         string? DriverImagePath,
         string FullName,
         string SureName,
         string MotherName,
-        string PlaceOfBirth,
-        DateTime DateOfBirth,
+        string POB,
+        DateOnly DOB,
+        string Nationality,
         MaritalStatus MaritalStatus,
         string CurrentJob,
         string Address,
@@ -35,9 +36,9 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         string NearestLandMark,
         string IdentityNumber,
         string LicenseNumber,
-        DateTime LicenseExpireDate,
+        DateOnly LicenseExpireDate,
         string PassportNo,
-        DateTime PassportExpireDate,
+        DateOnly PassportExpireDate,
         string PlaceOfIssue,
         string RegistrationNo,
         string NationalNo,
@@ -51,8 +52,9 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         string FullName,
         string SureName,
         string MotherName,
-        string PlaceOfBirth,
-        DateTime DateOfBirth,
+        string POB,
+        DateTime DOB,                       // يقابل UpdateDriverCommand.DOB من نوع DateTime في الـ API
+        string Nationality,
         MaritalStatus MaritalStatus,
         string CurrentJob,
         string Address,
@@ -60,9 +62,9 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         string NearestLandMark,
         string IdentityNumber,
         string LicenseNumber,
-        DateTime LicenseExpireDate,
+        DateOnly LicenseExpireDate,
         string PassportNo,
-        DateTime PassportExpireDate,
+        DateOnly PassportExpireDate,
         string PlaceOfIssue,
         string RegistrationNo,
         string NationalNo,
@@ -73,7 +75,7 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
 
     public record DriverBalanceDto(Guid Id, string DriverName, decimal Balance, DateTime LastTransactionAt);
 
-    /// <summary>تفاصيل السائق الكاملة — يقابل GetDriverById.Response في الـ API (كل حقول الكيان الجذري)</summary>
+    /// <summary>تفاصيل السائق الكاملة — يقابل GetDriverById.Response في الـ API (MaritalStatus/DriverState نصوص كما تصل)</summary>
     public record DriverDetailDto(
         Guid Id,
         string? DriverImagePath,
@@ -81,10 +83,10 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         string FullName,
         string SureName,
         string MotherName,
-        string PlaceOfBirth,
-        DateTime DateOfBirth,
+        string POB,
+        DateOnly DOB,
         string Nationality,
-        MaritalStatus MaritalStatus,
+        string MaritalStatus,
         string CurrentJob,
         // AddressInfo
         string Address,
@@ -93,9 +95,9 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         // DocumentInfo
         string IdentityNumber,
         string LicenseNumber,
-        DateTime LicenseExpireDate,
+        DateOnly LicenseExpireDate,
         string PassportNo,
-        DateTime PassportExpireDate,
+        DateOnly PassportExpireDate,
         string PlaceOfIssue,
         string RegistrationNo,
         string NationalNo,
@@ -103,7 +105,7 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
         string PhoneNumber,
         string RelativePhoneNumber,
         // State
-        DriverState DriverState,
+        string DriverState,
         IReadOnlyList<Guid> TaxiCarIds)
     {
         public string FullNameWithSureName => $"{FullName} {SureName} {MotherName}";
