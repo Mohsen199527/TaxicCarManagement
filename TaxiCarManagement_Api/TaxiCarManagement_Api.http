@@ -45,7 +45,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "id": "936af329-f17a-45ee-907e-d3badfd7faa3",
+  "id": "0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0",
   "driverImagePath": null,
   "fullName": "Mohamed Ahmed",
   "sureName": "Al-Misrati",
@@ -72,5 +72,15 @@ Accept: application/json
 
 ###
 
-DELETE  {{TaxiCarManagement_Api_HostAddress}}/delete-driver/936af329-f17a-45ee-907e-d3badfd7faa3
+DELETE  {{TaxiCarManagement_Api_HostAddress}}/delete-driver/0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0
+Accept: application/json
+
+###
+
+PUT {{TaxiCarManagement_Api_HostAddress}}/approve-driver/0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0
+Accept: application/json
+
+###
+
+PUT {{TaxiCarManagement_Api_HostAddress}}/reject-driver/0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0
 Accept: application/json

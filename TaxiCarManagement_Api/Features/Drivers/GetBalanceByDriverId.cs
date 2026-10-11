@@ -29,7 +29,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
                 .Select(t => (DateTime?)t.CreateDate)
                 .MaxAsync() ?? driver.CreateDate;
 
-            var response = new Response(driver.Id, driver.PersonalInfo.FullName, balance, lastTransactionAt);
+            var response = new Response(driver.Id, driver.PersonalInfo?.FullName ?? "لا يوجد اسم", balance, lastTransactionAt);
 
             return Result<Response>.SuccessResult(response);
         }

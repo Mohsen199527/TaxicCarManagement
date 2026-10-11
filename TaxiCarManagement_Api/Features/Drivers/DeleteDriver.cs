@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;

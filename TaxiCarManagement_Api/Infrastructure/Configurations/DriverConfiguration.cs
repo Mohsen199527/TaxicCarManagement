@@ -150,9 +150,9 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
             entity.Property(d => d.IsApproved)
                 .IsRequired();
 
-            entity.Property(d => d.ApprovedBy);
+            entity.Property(d => d.ReviewBy);
 
-            entity.Property(d => d.ApprovedAt);
+            entity.Property(d => d.ReviewAt);
 
             entity.Property(d => d.CreateDate)
                 .IsRequired();

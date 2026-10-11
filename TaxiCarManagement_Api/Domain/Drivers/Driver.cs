@@ -5,16 +5,16 @@ namespace TaxiCarManagement_Api.Domain
     public class Driver
         : AggregateRoot
     {
-        public required PersonalInfo PersonalInfo { get; set; }
-        public required AddressInfo AddressInfo { get; set; }
-        public required DocumentInfo OfficialDocuments { get; set; }
-        public required ContactInfo ContactInfo { get; set; }
-        public DriverState DriverState { get; set; }
-        public bool IsApproved { get; set; }
-        public Guid? ApprovedBy { get; set; }
-        public DateTime? ApprovedAt { get; set; }
+        public PersonalInfo? PersonalInfo { get; private set; }
+        public AddressInfo? AddressInfo { get; private set; }
+        public DocumentInfo? OfficialDocuments { get; private set; }
+        public ContactInfo? ContactInfo { get; private set; }
+        public DriverState DriverState { get; private set; }
+        public bool IsApproved { get; private set; }
+        public Guid? ReviewBy { get; private set; }
+        public DateTime? ReviewAt { get; private set; }
 
-        public List<Guid> TaxiCarIds { get; set; } = [];
+        public List<Guid> TaxiCarIds { get; private set; } = [];
 
         public static Driver Create(
             PersonalInfo personalInfo,
@@ -55,32 +55,47 @@ namespace TaxiCarManagement_Api.Domain
             OfficialDocuments = officialDocuments;
         }
 
-        public void Approved(Guid approverId, DateTime approvedAt)
+        public void Approved(Guid reviewerId, DateTime reviewAt)
         {
-            if (approverId == Guid.Empty)
-                throw new DomainException("approver id is empty");
+            if (reviewerId == Guid.Empty)
+                throw new DomainException("المستخدم غير صالح");
 
-            ApprovedAt = approvedAt;
-            ApprovedBy = approverId;
+            if (DriverState != DriverState.Pending)
+                throw new DomainException("تم الاجراء المسبق على هذا السائق");
+
+            ReviewAt = reviewAt;
+            ReviewBy = reviewerId;
             IsApproved = true;
             DriverState = DriverState.Active;
         }
 
-        public void NoApproved(Guid approverId, DateTime approvedAt)
+        public void Reject(Guid reviewerId, DateTime reviewAt)
         {
-            if (approverId == Guid.Empty)
-                throw new DomainException("approver id is empty");
+            if (reviewerId == Guid.Empty)
+                throw new DomainException("المستخدم غير صالح");
 
-            ApprovedAt = approvedAt;
-            ApprovedBy = approverId;
+            if (DriverState != DriverState.Pending)
+                throw new DomainException("تم الاجراء المسبق على هذا السائق");
+
+            ReviewAt = reviewAt;
+            ReviewBy = reviewerId;
             IsApproved = false;
-            DriverState = DriverState.Inactive;
         }
 
         public void Active()
-            => DriverState = DriverState.Active;
+        {
+            if (!IsApproved)
+                throw new DomainException("السائق غير موثق");
+
+            DriverState = DriverState.Active;
+        }
 
         public void Inactive()
-            => DriverState = DriverState.Inactive;
+        {
+            if (!IsApproved)
+                throw new DomainException("السائق غير موثق");
+
+            DriverState = DriverState.Inactive;
+        }
     }
 }

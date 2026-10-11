@@ -42,7 +42,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Year")
@@ -59,12 +59,6 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("ApprovedBy")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
@@ -76,11 +70,17 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("ReviewAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewBy")
+                        .HasColumnType("uniqueidentifier");
+
                     b.PrimitiveCollection<string>("TaxiCarIds")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -107,7 +107,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<Guid>("DriverId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -168,7 +168,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<DateTime>("TechnicalInspection")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("VIN")
@@ -212,7 +212,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -247,7 +247,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<DateTime>("UpdateDate")
+                    b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
@@ -436,17 +436,13 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                                 .HasForeignKey("DriverId");
                         });
 
-                    b.Navigation("AddressInfo")
-                        .IsRequired();
+                    b.Navigation("AddressInfo");
 
-                    b.Navigation("ContactInfo")
-                        .IsRequired();
+                    b.Navigation("ContactInfo");
 
-                    b.Navigation("OfficialDocuments")
-                        .IsRequired();
+                    b.Navigation("OfficialDocuments");
 
-                    b.Navigation("PersonalInfo")
-                        .IsRequired();
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("TaxiCarManagement_Api.Domain.Receipt", b =>
