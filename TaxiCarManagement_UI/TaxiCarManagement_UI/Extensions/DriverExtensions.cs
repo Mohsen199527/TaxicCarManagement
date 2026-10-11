@@ -1,3 +1,9 @@
+// ============================================================================
+//  DriverExtensions — Feature: Driver
+//  تحويلات بين DTOs المطابقة للـ API ونموذج الواجهة DriverModel،
+//  وأوصاف عربية مطابقة لحالات Domain (DriverState / MaritalStatus).
+// ============================================================================
+
 using TaxiCarManagement_UI.Contracts.DTOs;
 using TaxiCarManagement_UI.Features.Driver;
 
@@ -5,13 +11,13 @@ namespace TaxiCarManagement_UI.Extensions
 {
     public static class DriverExtensions
     {
-        /// <summary>سطر القائمة (DriverDto) إلى نموذج الكيان الجذري DriverModel.</summary>
+        /// <summary>سطر القائمة (DriverDto ← GetAllDrivers) إلى نموذج الواجهة DriverModel.</summary>
         public static DriverModel ToModel(this DriverDto @this)
             => new DriverModel()
             {
                 Id = @this.Id,
                 FullName = @this.FullName,
-                DateOfBirth = @this.DateOfBirth,
+                DateOfBirth = @this.DOB,
                 Nationality = @this.Nationality,
                 CurrentJob = @this.CurrentJob,
                 DriverImagePath = @this.DriverImagePath,
@@ -24,7 +30,7 @@ namespace TaxiCarManagement_UI.Extensions
                 DriverState = @this.DriverState,
             };
 
-        /// <summary>تفاصيل السائق الكاملة (DriverDetailDto) إلى نموذج الكيان الجذري DriverModel.</summary>
+        /// <summary>تفاصيل السائق الكاملة (DriverDetailDto ← GetDriverById) إلى نموذج الواجهة.</summary>
         public static DriverModel ToModel(this DriverDetailDto @this)
             => new DriverModel()
             {
@@ -32,10 +38,10 @@ namespace TaxiCarManagement_UI.Extensions
                 FullName = @this.FullName,
                 SureName = @this.SureName,
                 MotherName = @this.MotherName,
-                PlaceOfBirth = @this.PlaceOfBirth,
-                DateOfBirth = @this.DateOfBirth,
+                PlaceOfBirth = @this.POB,
+                DateOfBirth = @this.DOB,
                 Nationality = @this.Nationality,
-                MaritalStatus = @this.MaritalStatus,
+                MaritalStatus = @this.MaritalStatus.ToMaritalStatus(),
                 CurrentJob = @this.CurrentJob,
                 DriverImagePath = @this.DriverImagePath,
                 Address = @this.Address,
@@ -51,18 +57,20 @@ namespace TaxiCarManagement_UI.Extensions
                 NationalNo = @this.NationalNo,
                 PhoneNumber = @this.PhoneNumber,
                 RelativePhoneNumber = @this.RelativePhoneNumber,
-                DriverState = @this.DriverState.ToString(),
+                DriverState = @this.DriverState,
+                TaxiCarIds = @this.TaxiCarIds,
             };
 
-        /// <summary>نموذج الواجهة إلى أمر الإنشاء المطابق للكيان الجذري Driver.</summary>
+        /// <summary>نموذج الواجهة إلى أمر الإنشاء المطابق لـ CreateDriver.CreateDriverCommand في الـ API.</summary>
         public static CreateDriverRequest ToCreateRequest(this DriverModel model)
             => new CreateDriverRequest(
                 DriverImagePath: model.DriverImagePath,
                 FullName: model.FullName,
                 SureName: model.SureName,
                 MotherName: model.MotherName,
-                PlaceOfBirth: model.PlaceOfBirth,
-                DateOfBirth: model.DateOfBirth,
+                POB: model.PlaceOfBirth,
+                DOB: model.DateOfBirth,
+                Nationality: model.Nationality,
                 MaritalStatus: model.MaritalStatus,
                 CurrentJob: model.CurrentJob,
                 Address: model.Address,
@@ -79,7 +87,7 @@ namespace TaxiCarManagement_UI.Extensions
                 PhoneNumber: model.PhoneNumber,
                 RelativePhoneNumber: model.RelativePhoneNumber);
 
-        /// <summary>نموذج الواجهة إلى أمر التحديث المطابق للكيان الجذري Driver.</summary>
+        /// <summary>نموذج الواجهة إلى أمر التحديث المطابق لـ UpdateDriver.UpdateDriverCommand في الـ API.</summary>
         public static UpdateDriverRequest ToUpdateRequest(this DriverModel model)
             => new UpdateDriverRequest(
                 Id: model.Id,
@@ -87,8 +95,9 @@ namespace TaxiCarManagement_UI.Extensions
                 FullName: model.FullName,
                 SureName: model.SureName,
                 MotherName: model.MotherName,
-                PlaceOfBirth: model.PlaceOfBirth,
-                DateOfBirth: model.DateOfBirth,
+                POB: model.PlaceOfBirth,
+                DOB: model.DateOfBirth.ToDateTime(TimeOnly.MinValue),
+                Nationality: model.Nationality,
                 MaritalStatus: model.MaritalStatus,
                 CurrentJob: model.CurrentJob,
                 Address: model.Address,
@@ -104,35 +113,6 @@ namespace TaxiCarManagement_UI.Extensions
                 NationalNo: model.NationalNo,
                 PhoneNumber: model.PhoneNumber,
                 RelativePhoneNumber: model.RelativePhoneNumber);
-
-        /// <summary>التفاصيل الكاملة إلى سطر القائمة (للتبديل بين التمثيلين).</summary>
-        public static DriverDto ToListRow(this DriverDetailDto d)
-            => new DriverDto(
-                Id: d.Id,
-                DriverImagePath: d.DriverImagePath,
-                FullName: d.FullName,
-                SureName: d.SureName,
-                MotherName: d.MotherName,
-                PlaceOfBirth: d.PlaceOfBirth,
-                DateOfBirth: d.DateOfBirth,
-                Nationality: d.Nationality,
-                MaritalStatus: d.MaritalStatus,
-                CurrentJob: d.CurrentJob,
-                Address: d.Address,
-                Locality: d.Locality,
-                NearestLandMark: d.NearestLandMark,
-                IdentityNumber: d.IdentityNumber,
-                LicenseNumber: d.LicenseNumber,
-                LicenseExpireDate: d.LicenseExpireDate,
-                PassportNo: d.PassportNo,
-                PassportExpireDate: d.PassportExpireDate,
-                PlaceOfIssue: d.PlaceOfIssue,
-                RegistrationNo: d.RegistrationNo,
-                NationalNo: d.NationalNo,
-                PhoneNumber: d.PhoneNumber,
-                RelativePhoneNumber: d.RelativePhoneNumber,
-                FullAddress: $"{d.Address} — {d.Locality}",
-                DriverState: d.DriverState.ToString());
 
         // ===== أوصاف عربية مطابقة لحالات Domain =====
 
@@ -153,8 +133,12 @@ namespace TaxiCarManagement_UI.Extensions
             _ => status.ToString(),
         };
 
-        /// <summary>تحويل نص حالة السائق القادم من قائمة getAll-drivers إلى Enum المجال.</summary>
+        /// <summary>تحويل نص حالة السائق القادم من الـ API إلى Enum المجال.</summary>
         public static DriverState ToDriverState(this string? value)
-            => Enum.TryParse<DriverState>(value, out var state) ? state : DriverState.Pending;
+            => Enum.TryParse<DriverState>(value, ignoreCase: true, out var state) ? state : DriverState.Pending;
+
+        /// <summary>تحويل نص الحالة الاجتماعية القادم من الـ API إلى Enum المجال.</summary>
+        public static MaritalStatus ToMaritalStatus(this string? value)
+            => Enum.TryParse<MaritalStatus>(value, ignoreCase: true, out var status) ? status : MaritalStatus.Single;
     }
 }

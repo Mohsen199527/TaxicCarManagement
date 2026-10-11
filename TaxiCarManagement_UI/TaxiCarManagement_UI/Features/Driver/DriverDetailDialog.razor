@@ -1,12 +1,14 @@
 @using TaxiCarManagement_UI.Extensions
+@using TaxiCarManagement_UI.Services
 @inject IDriverService DriverService
 
 @* ============================================================================
     Driver Detail Dialog — Feature: Driver
     Standalone dialog component that shows the FULL domain aggregate:
     PersonalInfo + AddressInfo + DocumentInfo + ContactInfo + DriverState + TaxiCars.
+    يغطي أيضًا ميزتي الرصيد (GetBalanceByDriverId) والموافقة/الرفض (Approve/Reject).
     Usage:
-        <DriverDetailDialog @ref="_detailDialog" />
+        <DriverDetailDialog @ref="_detailDialog" OnStateChanged="LoadDriversAsync" />
         await _detailDialog.ShowAsync(driverId);
    ============================================================================ *@
 
@@ -35,15 +37,15 @@
                         <MudItem xs="12" md="4"><MudText><b>الاسم:</b> @_detail.FullName</MudText></MudItem>
                         <MudItem xs="12" md="4"><MudText><b>اللقب:</b> @_detail.SureName</MudText></MudItem>
                         <MudItem xs="12" md="4"><MudText><b>اسم الوالدة:</b> @_detail.MotherName</MudText></MudItem>
-                        <MudItem xs="12" md="4"><MudText><b>مكان الولادة:</b> @_detail.PlaceOfBirth</MudText></MudItem>
-                        <MudItem xs="12" md="4"><MudText><b>تاريخ الميلاد:</b> @_detail.DateOfBirth.ToString("yyyy/MM/dd")</MudText></MudItem>
+                        <MudItem xs="12" md="4"><MudText><b>مكان الولادة:</b> @_detail.POB</MudText></MudItem>
+                        <MudItem xs="12" md="4"><MudText><b>تاريخ الميلاد:</b> @_detail.DOB.ToString("yyyy/MM/dd")</MudText></MudItem>
                         <MudItem xs="12" md="4"><MudText><b>الجنسية:</b> @_detail.Nationality</MudText></MudItem>
-                        <MudItem xs="12" md="4"><MudText><b>الحالة الاجتماعية:</b> @_detail.MaritalStatus.ToArabicLabel()</MudText></MudItem>
+                        <MudItem xs="12" md="4"><MudText><b>الحالة الاجتماعية:</b> @_detail.MaritalStatus.ToMaritalStatus().ToArabicLabel()</MudText></MudItem>
                         <MudItem xs="12" md="4"><MudText><b>الوظيفة الحالية:</b> @_detail.CurrentJob</MudText></MudItem>
                         <MudItem xs="12" md="4">
                             <MudText><b>حالة السائق:</b></MudText>
-                            <MudChip T="string" Size="Size.Small" Color="@StateColor(_detail.DriverState)">
-                                @_detail.DriverState.ToArabicLabel()
+                            <MudChip T="string" Size="Size.Small" Color="@StateColor(_detail.DriverState.ToDriverState())">
+                                @_detail.DriverState.ToDriverState().ToArabicLabel()
                             </MudChip>
                         </MudItem>
                     </MudGrid>
@@ -73,26 +75,87 @@
                         <MudItem xs="12" md="6"><MudText><b>هاتف أحد الأقارب:</b> @_detail.RelativePhoneNumber</MudText></MudItem>
                         <MudItem xs="12">
                             <MudText Class="pb-2"><b>سيارات الأجرة المسندة (@_detail.TaxiCarIds.Count):</b></MudText>
-                            @foreach (var carId in _detail.TaxiCarIds)
+                            @if (_detail.TaxiCarIds.Count == 0)
                             {
-                                <MudChip T="string" Size="Size.Small" Class="ms-1">@carId</MudChip>
+                                <MudText Color="Color.Secondary">لا توجد سيارات مسندة لهذا السائق.</MudText>
+                            }
+                            else
+                            {
+                                @foreach (var carId in _detail.TaxiCarIds)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Class="ms-1">@carId</MudChip>
+                                }
                             }
                         </MudItem>
                     </MudGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="الرصيد المالي">
+                    @* يقابل GetBalanceByDriverId — GET /drivers/{driverId}/balance *@
+                    @if (_loadingBalance)
+                    {
+                        <div class="d-flex justify-center pa-6">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_balanceError is not null)
+                    {
+                        <MudAlert Severity="Severity.Warning">@_balanceError</MudAlert>
+                    }
+                    else if (_balance is not null)
+                    {
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.h4" Color="@(_balance.Balance >= 0 ? Color.Success : Color.Error)">
+                                    @_balance.Balance.ToString("N2")
+                                </MudText>
+                                <MudText Color="Color.Secondary">الرصيد الحالي (مدين − دائن)</MudText>
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudText Typo="Typo.body1"><b>آخر حركة:</b> @_balance.LastTransactionAt.ToString("yyyy/MM/dd HH:mm")</MudText>
+                                <MudText Typo="Typo.body1"><b>السائق:</b> @_balance.DriverName</MudText>
+                            </MudItem>
+                        </MudGrid>
+                    }
                 </MudTabPanel>
             </MudTabs>
         }
     </DialogContent>
     <DialogActions>
+        @if (_detail is not null && _detail.DriverState.ToDriverState() == DriverState.Pending)
+        {
+            @* موافقة/رفض — يقابلان ApproveDriver / RejectDriver في الـ API *@
+            <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="RejectAsync" Disabled="_savingState"
+                       StartIcon="@Icons.Material.Filled.Block">
+                رفض
+            </MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="ApproveAsync" Disabled="_savingState"
+                       StartIcon="@Icons.Material.Filled.Verified">
+                @if (_savingState)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+                }
+                موافقة
+            </MudButton>
+        }
         <MudButton OnClick="@(() => _visible = false)">إغلاق</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
+    [Parameter] public EventCallback OnStateChanged { get; set; }
+
     private bool _visible;
     private bool _loading;
     private string? _error;
     private DriverDetailDto? _detail;
+
+    // ---- Balance tab state (GetBalanceByDriverId) ----
+    private bool _loadingBalance;
+    private string? _balanceError;
+    private DriverBalanceDto? _balance;
+
+    // ---- Approve/Reject state ----
+    private bool _savingState;
 
     private readonly MudBlazor.DialogOptions _options = new()
     {
@@ -103,11 +166,13 @@
         Position = DialogPosition.Center
     };
 
-    /// <summary>فتح النافذة وتحميل ملف السائق الكامل من الـ API.</summary>
+    /// <summary>فتح النافذة وتحميل ملف السائق الكامل + رصيده من الـ API.</summary>
     public async Task ShowAsync(Guid driverId)
     {
         _detail = null;
         _error = null;
+        _balance = null;
+        _balanceError = null;
         _visible = true;
         _loading = true;
 
@@ -124,6 +189,8 @@
 
         _loading = false;
         StateHasChanged();
+
+        await LoadBalanceAsync(driverId);
     }
 
     /// <summary>فتح النافذة مباشرة من نموذج جاهز (بدون استدعاء API).</summary>
@@ -137,6 +204,84 @@
 
     public void Close() => _visible = false;
 
+    private async Task LoadBalanceAsync(Guid driverId)
+    {
+        _loadingBalance = true;
+        _balanceError = null;
+
+        var result = await DriverService.GetDriverBalanceAsync(driverId);
+
+        if (result.Success && result.Data is not null)
+            _balance = result.Data;
+        else
+            _balanceError = result.Message;
+
+        _loadingBalance = false;
+        StateHasChanged();
+    }
+
+    private async Task ApproveAsync()
+    {
+        if (_detail is null) return;
+
+        // الموافقة متاحة فقط للسائقين قيد الانتظار (Pending) — مطابق لقاعدة Domain.Driver.Approved
+        if (_detail.DriverState.ToDriverState() != DriverState.Pending)
+        {
+            Snackbar.Add("لا يمكن الموافقة على هذا السائق: الموافقة متاحة فقط للسائقين قيد الانتظار (Pending).", Severity.Warning);
+            return;
+        }
+
+        _savingState = true;
+
+        var result = await DriverService.ApproveDriverAsync(_detail.Id);
+
+        _savingState = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message ?? "تمت الموافقة على السائق", Severity.Success);
+            _visible = false;
+
+            if (OnStateChanged.HasDelegate)
+                await OnStateChanged.InvokeAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+    }
+
+    private async Task RejectAsync()
+    {
+        if (_detail is null) return;
+
+        // الرفض متاح فقط للسائقين قيد الانتظار (Pending) — مطابق لقاعدة Domain.Driver.Rejected
+        if (_detail.DriverState.ToDriverState() != DriverState.Pending)
+        {
+            Snackbar.Add("لا يمكن رفض هذا السائق: الرفض متاح فقط للسائقين قيد الانتظار (Pending).", Severity.Warning);
+            return;
+        }
+
+        _savingState = true;
+
+        var result = await DriverService.RejectDriverAsync(_detail.Id);
+
+        _savingState = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message ?? "تم رفض السائق", Severity.Info);
+            _visible = false;
+
+            if (OnStateChanged.HasDelegate)
+                await OnStateChanged.InvokeAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+    }
+
     // ---- Helper mirroring domain semantics ----
     private static Color StateColor(DriverState driverState)
         => driverState switch
@@ -147,3 +292,4 @@
             _ => Color.Default,
         };
 }
+
