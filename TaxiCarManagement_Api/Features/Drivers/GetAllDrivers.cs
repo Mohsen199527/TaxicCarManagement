@@ -33,7 +33,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
             var skip = (pageNo - 1) * rowsPerPage;
             var keyword = request.keyword?.Trim() ?? string.Empty;
 
-            var query = unitOfWork.GetRepository<Domain.Driver>()
+            var query = unitOfWork.GetRepository<Driver>()
                 .GetAllAsync()
                 .Where(driver =>
                     EF.Functions.Like(driver.PersonalInfo.FullName, $"%{keyword}%")

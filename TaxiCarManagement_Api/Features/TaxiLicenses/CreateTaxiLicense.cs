@@ -41,7 +41,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                 await taxiLicenseRepository.AddAsync(taxiLicense);
 
                 await unitOfWork.GetRepository<Transaction>()
-                    .AddAsync(Transaction.Create(command.DriverId, 0, command.FeeTotal, TransactionTypes.PermitIssuance));
+                    .AddAsync(Transaction.Create(command.DriverId, command.FeeTotal, 0, TransactionTypes.PermitIssuance));
 
                 if (command.Paid > 0)
                 {

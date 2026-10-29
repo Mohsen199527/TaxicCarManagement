@@ -15,7 +15,9 @@ namespace TaxiCarManagement_Api.Features.Receipts
         public async static Task<Result<Response>> Handler([AsParameters] Request request, [FromServices] IUnitOfWork unitOfWork)
         {
             var query = unitOfWork.GetRepository<Receipt>()
-                .FindAsync(receipt => receipt.Description.Contains(request.Search)
+                .FindAsync(receipt => 
+                string.IsNullOrWhiteSpace(request.Search) 
+                || receipt.Description.Contains(request.Search)
                 || receipt.Driver.PersonalInfo.FullName.Contains(request.Search));
 
             var pageCount = (int)Math.Ceiling((await query.CountAsync()) / (double)request.RowsPerPage);
