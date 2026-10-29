@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
-using TaxiCarManagement_Api.Filters.DriverFilter;
 using TaxiCarManagement_Api.Infrastructure;
 using TaxiCarManagement_Api.ValueObject;
 
@@ -77,6 +76,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     phoneNo: command.PhoneNumber,
                     relativePhoneNo: command.RelativePhoneNumber));
 
+                driver.UpdateDate = DateTime.UtcNow;
+
                 await unitOfWork.CommitAsync();
 
                 return Result<bool>.SuccessResult(true, "تم التحديث");
@@ -89,8 +90,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapPut("/update-driver", Handler)
-                .AddEndpointFilter<CreateDriverFilter>();
+            app.MapPut("/update-driver", Handler);
         }
     }
 }

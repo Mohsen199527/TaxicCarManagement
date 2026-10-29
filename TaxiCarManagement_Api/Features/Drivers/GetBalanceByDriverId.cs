@@ -22,8 +22,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
 
             var transactions = unitOfWork
                 .GetRepository<Transaction>()
-                .FindAsync(t => t.DriverId == request.DriverId)
-                .ToList();
+                .FindAsync(t => t.DriverId == request.DriverId);
 
             var balance = transactions.Sum(t => t.Debitor - t.Creditor);
 
