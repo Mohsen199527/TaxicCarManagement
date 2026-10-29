@@ -1,0 +1,304 @@
+@page "/licenses"
+@rendermode InteractiveServer
+@inject ITaxiLicenseServices LicenseService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
+    <MudGrid Spacing="4">
+
+        @* Row 1 - KPI tiles *@
+        <MudItem xs="12" sm="6" md="3">
+            <CountTile Icon="@Icons.Material.Filled.Badge" Count="@_licenses.Count.ToString("N0")"
+                       Descreption="تصاريح في هذه الصفحة" Rate="@($"صفحة {_pageNo}/{Math.Max(_pageCount, 1)}")" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <CountTile Icon="@Icons.Material.Filled.Verified" Count="@_licenses.Count(l => l.LicenseState == LicenseState.Activate).ToString("N0")"
+                       Descreption="تصاريح نشطة" Rate="حالة: Activate" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <CountTile Icon="@Icons.Material.Filled.TruckTransfer" Count="@_licenses.Count(l => l.LicenseState == LicenseState.Activate && l.HandOverState == HandOverState.NotHandOver).ToString("N0")"
+                       Descreption="بانتظار التسليم" Rate="نشط / لم يُسلَّم" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <CountTile Icon="@Icons.Material.Filled.Payments" Count="@_paidSum.ToString("N0")"
+                       Descreption="مجموع المدفوع (هذه الصفحة)" Rate="@($"المتبقي: {_remainingSum:N0}")" />
+        </MudItem>
+
+        @* Row 2 - All licenses table (newest first) *@
+        <MudItem xs="12">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent>
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5" Wrap="Wrap.Wrap">
+                        <MudText Typo="Typo.h3">جميع تصاريح الأجرة</MudText>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
+                            <MudTextField T="string" Placeholder="بحث باسم السائق أو اللوحة"
+                                          Value="@_search" ValueChanged="OnSearchChangedAsync"
+                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                                          Immediate="false" Clearable="true" Style="max-width:280px;" />
+                            <MudSelect T="int" Label="حالة الرخصة" Value="@_stateFilter" ValueChanged="OnStateFilterChangedAsync"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:160px;">
+                                <MudSelectItem Value="@(-1)">الكل</MudSelectItem>
+                                <MudSelectItem Value="@((int)LicenseState.Activate)">نشط</MudSelectItem>
+                                <MudSelectItem Value="@((int)LicenseState.Expired)">منتهي</MudSelectItem>
+                                <MudSelectItem Value="@((int)LicenseState.Canceled)">ملغى</MudSelectItem>
+                            </MudSelect>
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Add"
+                                       OnClick="OpenCreateDialog">
+                                إصدار تصريح جديد
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+
+                    @if (_loading)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-4">
+                            @_error
+                            <MudButton Size="Size.Small" OnClick="LoadLicensesAsync">إعادة المحاولة</MudButton>
+                        </MudAlert>
+                    }
+                    else if (_licenses.Count == 0)
+                    {
+                        <MudText>لا توجد تصاريح مطابقة.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="@_licenses" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" Loading="_busy"
+                                  LoadingProgressColor="Color.Primary">
+                            <HeaderContent>
+                                <MudTh>السائق</MudTh>
+                                <MudTh>السيارة</MudTh>
+                                <MudTh>اللوحة</MudTh>
+                                <MudTh>قيمة التصريح</MudTh>
+                                <MudTh>المدفوع</MudTh>
+                                <MudTh>المتبقي</MudTh>
+                                <MudTh>حالة الرخصة</MudTh>
+                                <MudTh>التسليم</MudTh>
+                                <MudTh>الإصدار</MudTh>
+                                <MudTh>الانتهاء</MudTh>
+                                <MudTh>إجراءات</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="السائق">@context.DriverName</MudTd>
+                                <MudTd DataLabel="السيارة">@context.Car</MudTd>
+                                <MudTd DataLabel="اللوحة">@context.PlateNumber</MudTd>
+                                <MudTd DataLabel="قيمة التصريح">@context.Total.ToString("N0")</MudTd>
+                                <MudTd DataLabel="المدفوع">@context.Paid.ToString("N0")</MudTd>
+                                <MudTd DataLabel="المتبقي">
+                                    <MudText Typo="Typo.body2" Color="@(context.Remaining > 0 ? Color.Warning : Color.Success)">
+                                        @context.Remaining.ToString("N0")
+                                    </MudText>
+                                </MudTd>
+                                <MudTd DataLabel="حالة الرخصة">
+                                    <MudChip T="string" Size="Size.Small" Color="@StateColor(context.LicenseState)">
+                                        @StateLabel(context.LicenseState)
+                                    </MudChip>
+                                </MudTd>
+                                <MudTd DataLabel="التسليم">
+                                    <MudChip T="string" Size="Size.Small"
+                                             Color="@(context.HandOverState == HandOverState.HandOver ? Color.Success : Color.Default)">
+                                        @(context.HandOverState == HandOverState.HandOver ? "تم التسليم" : "لم يُسلَّم")
+                                    </MudChip>
+                                </MudTd>
+                                <MudTd DataLabel="الإصدار">@context.CreateDate.ToString("yyyy/MM/dd")</MudTd>
+                                <MudTd DataLabel="الانتهاء">@context.ExpiredAt.ToString("yyyy/MM/dd")</MudTd>
+                                <MudTd DataLabel="إجراءات">
+                                    <MudStack Row="true" Spacing="1">
+                                        @if (context.LicenseState == LicenseState.Activate && context.HandOverState == HandOverState.NotHandOver)
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.TruckTransfer" Size="Size.Small"
+                                                           Title="تسليم السيارة"
+                                                           OnClick="@(() => HandOverLicense(context))" />
+                                        }
+                                        @if (context.LicenseState == LicenseState.Activate)
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.Block" Size="Size.Small" Color="Color.Error"
+                                                           Title="إلغاء التصريح"
+                                                           OnClick="@(() => CancelLicense(context))" />
+                                        }
+                                    </MudStack>
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+
+                        <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" Class="pt-4">
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small"
+                                           Disabled="@(_pageNo <= 1)" OnClick="PreviousPage" />
+                            <MudText Typo="Typo.body2">صفحة @_pageNo من @_pageCount</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small"
+                                           Disabled="@(_pageNo >= _pageCount)" OnClick="NextPage" />
+                        </MudStack>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+<IssueTaxiLicenseDialog @ref="_issueDialog" OnSaved="LoadLicensesAsync" />
+
+<MudDialog @bind-Visible="_confirmOpen" Options="@_confirmOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">إلغاء التصريح</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudText>
+            هل أنت متأكد من إلغاء تصريح السائق «@(_licenseToCancel?.DriverName)»
+            على السيارة «@(_licenseToCancel?.PlateNumber)»؟ لا يمكن التراجع عن هذا الإجراء.
+        </MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => ConfirmCancelAsync(false))">تراجع</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error"
+                   OnClick="@(() => ConfirmCancelAsync(true))">نعم، إلغاء التصريح</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private List<TaxiLicenseDto> _licenses = [];
+    private bool _loading = true;
+    private bool _busy = false;
+    private string? _error;
+
+    private string _search = string.Empty;
+    private int _stateFilter = -1;   // -1 = الكل
+    private int _pageNo = 1;
+    private int _pageCount = 1;
+    private const int RowsPerPage = 30;
+
+    private IssueTaxiLicenseDialog? _issueDialog;
+
+    private decimal _paidSum => _licenses.Sum(l => l.Paid);
+    private decimal _remainingSum => _licenses.Sum(l => l.Remaining);
+
+    protected override async Task OnInitializedAsync()
+        => await LoadLicensesAsync();
+
+    private async Task LoadLicensesAsync()
+    {
+        _loading = _pageNo == 1;
+        _error = null;
+        StateHasChanged();
+
+        LicenseState? state = _stateFilter == -1 ? null : (LicenseState)_stateFilter;
+        var result = await LicenseService.GetAllTaxiLicensesAsync(
+            string.IsNullOrWhiteSpace(_search) ? null : _search, state, _pageNo, RowsPerPage);
+
+        if (result.Success && result.Data is not null)
+        {
+            _licenses = result.Data.Licenses.ToList();
+            _pageCount = Math.Max(result.Data.PageCount, 1);
+        }
+        else
+        {
+            _error = result.Message;
+            _licenses = [];
+        }
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchChangedAsync(string value)
+    {
+        _search = value ?? string.Empty;
+        _pageNo = 1;
+        await LoadLicensesAsync();
+    }
+
+    private async Task OnStateFilterChangedAsync(int value)
+    {
+        _stateFilter = value;
+        _pageNo = 1;
+        await LoadLicensesAsync();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_pageNo > 1) { _pageNo--; await LoadLicensesAsync(); }
+    }
+
+    private async Task NextPage()
+    {
+        if (_pageNo < _pageCount) { _pageNo++; await LoadLicensesAsync(); }
+    }
+
+    private void OpenCreateDialog()
+        => _issueDialog?.Open();
+
+    private async Task HandOverLicense(TaxiLicenseDto license)
+    {
+        _busy = true;
+        StateHasChanged();
+
+        var result = await LicenseService.HandOverTaxiLicenseAsync(license.Id);
+        Snackbar.Add(result.Success ? "تم تسليم السيارة." : result.Message,
+                    result.Success ? Severity.Success : Severity.Error);
+        if (result.Success)
+            await LoadLicensesAsync();
+
+        _busy = false;
+        StateHasChanged();
+    }
+
+    private bool _confirmOpen;
+    private TaxiLicenseDto? _licenseToCancel;
+
+    private readonly MudBlazor.DialogOptions _confirmOptions = new()
+    {
+        MaxWidth = MaxWidth.Small,
+        FullWidth = true,
+        CloseButton = false,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
+
+    private void CancelLicense(TaxiLicenseDto license)
+    {
+        _licenseToCancel = license;
+        _confirmOpen = true;
+    }
+
+    private async Task ConfirmCancelAsync(bool confirmed)
+    {
+        _confirmOpen = false;
+
+        if (confirmed && _licenseToCancel is not null)
+        {
+            _busy = true;
+            StateHasChanged();
+
+            var result = await LicenseService.CancelTaxiLicenseAsync(_licenseToCancel.Id);
+            Snackbar.Add(result.Success ? "تم إلغاء التصريح." : result.Message,
+                        result.Success ? Severity.Success : Severity.Error);
+            if (result.Success)
+                await LoadLicensesAsync();
+
+            _busy = false;
+            _licenseToCancel = null;
+            StateHasChanged();
+        }
+    }
+
+    private static string StateLabel(LicenseState state) => state switch
+    {
+        LicenseState.Activate => "نشط",
+        LicenseState.Expired => "منتهي",
+        LicenseState.Canceled => "ملغى",
+        _ => state.ToString()
+    };
+
+    private static Color StateColor(LicenseState state) => state switch
+    {
+        LicenseState.Activate => Color.Success,
+        LicenseState.Expired => Color.Warning,
+        LicenseState.Canceled => Color.Error,
+        _ => Color.Default
+    };
+}

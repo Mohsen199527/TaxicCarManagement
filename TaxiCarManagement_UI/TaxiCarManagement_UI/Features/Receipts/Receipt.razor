@@ -1,0 +1,151 @@
+@page "/receipts"
+@rendermode InteractiveServer
+@inject IReceiptServices ReceiptService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
+    <MudGrid Spacing="4">
+
+        @* Row 1 - KPI tiles (حساب محلي من بيانات الصفحة الحالية) *@
+        <MudItem xs="12" sm="6" md="4">
+            <CountTile Icon="@Icons.Material.Filled.ReceiptLong" Count="@_receipts.Count.ToString("N0")"
+                       Descreption="إيصالات في هذه الصفحة" Rate="@($"صفحة {_pageNo}/{Math.Max(_pageCount, 1)}")" />
+        </MudItem>
+        <MudItem xs="12" sm="6" md="4">
+            <CountTile Icon="@Icons.Material.Filled.Payments" Count="@_amountSum.ToString("N0")"
+                       Descreption="مجموع المبالغ (هذه الصفحة)" Rate="كل الإيصالات الظاهرة" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="4">
+            <CountTile Icon="@Icons.Material.Filled.Groups" Count="@_receipts.Select(r => r.DriverName).Distinct().Count().ToString("N0")"
+                       Descreption="سائقون لديهم إيصالات" Rate="ضمن الصفحة الحالية" />
+        </MudItem>
+
+        @* Row 2 - Receipts table *@
+        <MudItem xs="12">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent>
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5" Wrap="Wrap.Wrap">
+                        <MudText Typo="Typo.h3">الإيصالات</MudText>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
+                            <MudTextField T="string" Placeholder="بحث باسم السائق أو الوصف"
+                                          Value="@_search" ValueChanged="OnSearchChangedAsync"
+                                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                                          Immediate="false" Clearable="true" Style="max-width:280px;" />
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Add"
+                                       OnClick="OpenCreateDialog">
+                                إيصال دفع جديد
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+
+                    @if (_loading)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-4">
+                            @_error
+                            <MudButton Size="Size.Small" OnClick="LoadReceiptsAsync">إعادة المحاولة</MudButton>
+                        </MudAlert>
+                    }
+                    else if (_receipts.Count == 0)
+                    {
+                        <MudText>لا توجد إيصالات مطابقة.</MudText>
+                    }
+                    else
+                    {
+                        <MudTable Items="@_receipts" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+                            <HeaderContent>
+                                <MudTh>السائق</MudTh>
+                                <MudTh>الوصف</MudTh>
+                                <MudTh>المبلغ</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="السائق">@context.DriverName</MudTd>
+                                <MudTd DataLabel="الوصف">@(string.IsNullOrWhiteSpace(context.Description) ? "-" : context.Description)</MudTd>
+                                <MudTd DataLabel="المبلغ">
+                                    <MudText Typo="Typo.body2" Color="Color.Success">@context.Amount.ToString("N0")</MudText>
+                                </MudTd>
+                            </RowTemplate>
+                        </MudTable>
+
+                        <MudStack Row="true" Justify="Justify.Center" AlignItems="AlignItems.Center" Class="pt-4">
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small"
+                                           Disabled="@(_pageNo <= 1)" OnClick="PreviousPage" />
+                            <MudText Typo="Typo.body2">صفحة @_pageNo من @_pageCount</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small"
+                                           Disabled="@(_pageNo >= _pageCount)" OnClick="NextPage" />
+                        </MudStack>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+<CreateReceiptDialog @ref="_createDialog" OnSaved="LoadReceiptsAsync" />
+
+@code {
+    private List<ReceiptDto> _receipts = [];
+    private bool _loading = true;
+    private string? _error;
+
+    private string _search = string.Empty;
+    private int _pageNo = 1;
+    private int _pageCount = 1;
+    private const int RowsPerPage = 30;
+
+    private CreateReceiptDialog? _createDialog;
+
+    private decimal _amountSum => _receipts.Sum(r => r.Amount);
+
+    protected override async Task OnInitializedAsync()
+        => await LoadReceiptsAsync();
+
+    private async Task LoadReceiptsAsync()
+    {
+        _loading = _pageNo == 1;
+        _error = null;
+        StateHasChanged();
+
+        var result = await ReceiptService.GetAllReceiptsAsync(_search, _pageNo, RowsPerPage);
+
+        if (result.Success && result.Data is not null)
+        {
+            _receipts = result.Data.Receipts.ToList();
+            _pageCount = Math.Max(result.Data.PageCount, 1);
+        }
+        else
+        {
+            _error = result.Message;
+            _receipts = [];
+        }
+
+        _loading = false;
+        StateHasChanged();
+    }
+
+    private async Task OnSearchChangedAsync(string value)
+    {
+        _search = value ?? string.Empty;
+        _pageNo = 1;
+        await LoadReceiptsAsync();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_pageNo > 1) { _pageNo--; await LoadReceiptsAsync(); }
+    }
+
+    private async Task NextPage()
+    {
+        if (_pageNo < _pageCount) { _pageNo++; await LoadReceiptsAsync(); }
+    }
+
+    private void OpenCreateDialog()
+        => _createDialog?.Open();
+}

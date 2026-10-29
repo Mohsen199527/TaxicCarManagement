@@ -1,0 +1,250 @@
+@* ============================================================================
+    Issue Taxi License Dialog — Feature: TaxiLicense
+    إصدار تصريح أجرة جديد عبر نافذة حوار (وليس صفحة).
+    الخطوات: اختيار السائق (lookup) ← جلب سياراته المرتبطة (مملوكة + مشتركة)
+             ← اختيار السيارة ← قيمة التصريح + القيمة المدفوعة ← POST /taxi-license
+   ============================================================================ *@
+@inject IDriverService DriverService
+@inject ITaxiLicenseServices LicenseService
+@inject ISnackbar Snackbar
+
+<MudDialog @bind-Visible="Visible" Options="@_options">
+    <TitleContent>
+        <MudText Typo="Typo.h6">إصدار تصريح أجرة جديد</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Spacing="3">
+
+            @* 1) اختيار السائق *@
+            <MudItem xs="12" md="6">
+                <MudSelect T="Guid" Label="اختر السائق" @bind-Value="_driverId"
+                           ValueChanged="OnDriverChangedAsync" Variant="Variant.Outlined"
+                           AnchorName="anchor-driver">
+                    @foreach (var driver in _drivers)
+                    {
+                        <MudSelectItem Value="@driver.Id">@driver.DriverName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+            @* 2) السيارة المرتبطة (مملوكة + مشتركة) *@
+            <MudItem xs="12" md="6">
+                @if (_loadingCars)
+                {
+                    <MudTextField Label="السيارة المرتبطة" ReadOnly="true" Placeholder="جارٍ التحميل..."
+                                  Adornment="Adornment.End">
+                        <AdornmentContent>
+                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                        </AdornmentContent>
+                    </MudTextField>
+                }
+                else if (_assignedCars.Count == 0 && _driverId != Guid.Empty)
+                {
+                    <MudAlert Severity="Severity.Warning" Class="pt-4">
+                        لا توجد سيارة مرتبطة بهذا السائق. أسند له سيارة أولاً من صفحة سيارات الأجرة.
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudSelect T="Guid" Label="السيارة المرتبطة" @bind-Value="_taxiCarId"
+                               Variant="Variant.Outlined" Disabled="@(_assignedCars.Count == 0)">
+                        @foreach (var car in _assignedCars)
+                        {
+                            <MudSelectItem Value="@car.TaxiCarId">
+                                @car.PlateNumber — @car.Car @(car.IsShared ? "(مشتركة)" : "(مملوكة)")
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+            </MudItem>
+
+            @* 3) المبالغ *@
+            <MudItem xs="12" md="6">
+                <MudNumericField T="decimal" Label="قيمة التصريح" @bind-Value="_feeTotal"
+                                 Min="0" Variant="Variant.Outlined" Format="N0" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudNumericField T="decimal" Label="القيمة المدفوعة من السائق" @bind-Value="_paid"
+                                 Min="0" Variant="Variant.Outlined" Format="N0" />
+            </MudItem>
+
+            @* 4) تاريخ الانتهاء + ملاحظة *@
+            <MudItem xs="12" md="6">
+                <MudDatePicker Label="تاريخ انتهاء التصريح" @bind-Date="_expireAt"
+                               Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudTextField T="string" Label="ملاحظة (اختياري)" @bind-Value="_description"
+                              Variant="Variant.Outlined" />
+            </MudItem>
+
+            @if (_formError is not null)
+            {
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Error">@_formError</MudAlert>
+                </MudItem>
+            }
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Visible = false)">إلغاء</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync"
+                   Disabled="@(_saving || _driverId == Guid.Empty)">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+            إصدار التصريح
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool Visible;
+    private bool _saving;
+    private bool _loadingCars;
+    private string? _formError;
+
+    private List<DriverLookupDto> _drivers = [];
+    private List<DriverAssignedTaxiCarDto> _assignedCars = [];
+
+    private Guid _driverId;
+    private Guid _taxiCarId;
+    private decimal _feeTotal;
+    private decimal _paid;
+    private DateTime? _expireAt;
+    private string _description = string.Empty;
+
+    private readonly MudBlazor.DialogOptions _options = new()
+    {
+        MaxWidth = MaxWidth.Medium,
+        FullWidth = true,
+        CloseButton = true,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
+
+    /// <summary>فتح النافذة — تُحمّل قائمة السائقين عند أول فتح.</summary>
+    public void Open()
+    {
+        _driverId = Guid.Empty;
+        _taxiCarId = Guid.Empty;
+        _feeTotal = 0;
+        _paid = 0;
+        _expireAt = DateTime.Today.AddYears(1);
+        _description = string.Empty;
+        _assignedCars = [];
+        _formError = null;
+        Visible = true;
+
+        _ = LoadDriversAsync();
+    }
+
+    private async Task LoadDriversAsync()
+    {
+        if (_drivers.Count > 0)
+            return;
+
+        var result = await DriverService.GetLookupDriversAsync(string.Empty);
+
+        if (result.Success && result.Data is not null)
+            _drivers = result.Data.ToList();
+    }
+
+    private async Task OnDriverChangedAsync(Guid driverId)
+    {
+        _driverId = driverId;
+        _taxiCarId = Guid.Empty;
+        _assignedCars = [];
+        _formError = null;
+
+        if (_driverId == Guid.Empty)
+            return;
+
+        _loadingCars = true;
+        StateHasChanged();
+
+        var result = await LicenseService.GetDriverAssignedTaxiCarsAsync(_driverId);
+
+        if (result.Success && result.Data is not null)
+        {
+            _assignedCars = result.Data.ToList();
+
+            // إذا كانت هناك سيارة واحدة فقط — تُحدَّد تلقائياً
+            if (_assignedCars.Count == 1)
+                _taxiCarId = _assignedCars[0].TaxiCarId;
+        }
+        else
+        {
+            _formError = result.Message;
+        }
+
+        _loadingCars = false;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        _formError = null;
+
+        if (_driverId == Guid.Empty)
+        {
+            _formError = "يجب اختيار السائق.";
+            return;
+        }
+
+        if (_taxiCarId == Guid.Empty)
+        {
+            _formError = "يجب اختيار سيارة مرتبطة بالسائق (لا توجد سيارة؟ أسندها أولاً).";
+            return;
+        }
+
+        if (_feeTotal <= 0)
+        {
+            _formError = "قيمة التصريح يجب أن تكون أكبر من صفر.";
+            return;
+        }
+
+        if (_paid < 0 || _paid > _feeTotal)
+        {
+            _formError = "القيمة المدفوعة يجب أن تكون بين صفر وقيمة التصريح.";
+            return;
+        }
+
+        if (_expireAt is null)
+        {
+            _formError = "يجب تحديد تاريخ انتهاء التصريح.";
+            return;
+        }
+
+        _saving = true;
+        StateHasChanged();
+
+        var model = new CreateTaxiLicenseModel(
+            _driverId,
+            _taxiCarId,
+            _expireAt.Value.Date,
+            _paid,
+            _feeTotal,
+            string.IsNullOrWhiteSpace(_description) ? "إصدار تصريح عبر الواجهة" : _description.Trim());
+
+        var result = await LicenseService.CreateTaxiLicenseAsync(model);
+
+        _saving = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add("تم إصدار التصريح بنجاح.", Severity.Success);
+            Visible = false;
+            await OnSaved.InvokeAsync();
+        }
+        else
+        {
+            _formError = result.Message;
+        }
+
+        StateHasChanged();
+    }
+}
