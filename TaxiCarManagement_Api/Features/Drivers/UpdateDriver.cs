@@ -77,8 +77,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     phoneNo: command.PhoneNumber,
                     relativePhoneNo: command.RelativePhoneNumber));
 
-                repo.Update(driver);
-
                 await unitOfWork.CommitAsync();
 
                 return Result<bool>.SuccessResult(true, "تم التحديث");

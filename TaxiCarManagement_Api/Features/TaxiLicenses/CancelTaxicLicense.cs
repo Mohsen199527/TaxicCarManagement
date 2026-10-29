@@ -1,19 +1,29 @@
-﻿using TaxiCarManagement_Api.Domain;
+﻿using Microsoft.AspNetCore.Mvc;
+using TaxiCarManagement_Api.Common;
+using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
 
 namespace TaxiCarManagement_Api.Features.TaxiLicenses
 {
     public static class CancelTaxiLicense
     {
-        public async static Task Handler(Guid taxiLicenseId, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler([FromQuery] Guid taxiLicenseId, [FromServices] IUnitOfWork unitOfWork)
         {
-            var taxiLicenseRepository = unitOfWork.GetRepository<TaxiLicense>();
+            try
+            {
+                var taxiLicense = await unitOfWork.GetRepository<TaxiLicense>().GetByIdAsync(taxiLicenseId)
+                    ?? throw new Exception("التصريح غير موجود");
 
-            var taxiLicense = await taxiLicenseRepository.GetByIdAsync(taxiLicenseId) ?? throw new Exception("Taxilicense not found");
+                taxiLicense.CancelTaxiLicense();
 
-            taxiLicense.CancelTaxiLicense();
+                await unitOfWork.CommitAsync();
 
-            await unitOfWork.CommitAsync();
+                return Result<bool>.SuccessResult(true, "تم الغاء التصريح");
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.FailureResult(ex.Message);
+            }
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)

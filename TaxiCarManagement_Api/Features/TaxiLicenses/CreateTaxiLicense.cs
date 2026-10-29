@@ -1,4 +1,5 @@
-﻿using TaxiCarManagement_Api.Common;
+﻿using Microsoft.AspNetCore.Mvc;
+using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
 
@@ -7,13 +8,14 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
     public static class CreateTaxiLicense
     {
         public record CreateTaxiLicenseCommand(
+            Guid DriverId,
             Guid TaxiCarId,
             DateTime ExpireAt,
             decimal Paid,
             decimal FeeTotal,
             string Description);
 
-        public async static Task<Result<bool>> Handler(CreateTaxiLicenseCommand command, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler([FromBody] CreateTaxiLicenseCommand command, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
@@ -21,10 +23,16 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
 
                 var taxiCarRepository = unitOfWork.GetRepository<TaxiCar>();
 
-                var taxiCar = await taxiCarRepository.GetByIdAsync(command.TaxiCarId) ?? throw new Exception("Taxilicense not found");
+                var driverRepository = unitOfWork.GetRepository<Driver>();
+
+                if (await taxiCarRepository.IsExist(t => t.Id == command.TaxiCarId) is false)
+                    return Result<bool>.FailureResult("السيارة غير موجودة");
+
+                if (await driverRepository.IsExist(t => t.Id == command.DriverId) is false)
+                    return Result<bool>.FailureResult("السائق غير موجودة");
 
                 var taxiLicense = TaxiLicense.Create(
-                    taxiCar.OwnerId,
+                    command.DriverId,
                     command.TaxiCarId,
                     command.ExpireAt,
                     command.Paid,
@@ -32,18 +40,16 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
 
                 await taxiLicenseRepository.AddAsync(taxiLicense);
 
-                taxiCar.AddTaxiLicense(taxiLicense.Id);
-
                 await unitOfWork.GetRepository<Transaction>()
-                    .AddAsync(Transaction.Create(taxiCar.OwnerId, 0, command.FeeTotal, TransactionTypes.PermitIssuance));
+                    .AddAsync(Transaction.Create(command.DriverId, 0, command.FeeTotal, TransactionTypes.PermitIssuance));
 
                 if (command.Paid > 0)
                 {
                     await unitOfWork.GetRepository<Transaction>()
-                        .AddAsync(Transaction.Create(taxiCar.OwnerId, 0, command.Paid, TransactionTypes.PermitIssuance));
+                        .AddAsync(Transaction.Create(command.DriverId, 0, command.Paid, TransactionTypes.PermitIssuance));
 
                     await unitOfWork.GetRepository<Receipt>()
-                        .AddAsync(Receipt.Create(taxiCar.OwnerId, command.Paid, command.Description));
+                        .AddAsync(Receipt.Create(command.DriverId, command.Paid, command.Description));
                 }
 
                 await unitOfWork.CommitAsync();

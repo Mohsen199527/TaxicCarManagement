@@ -8,6 +8,8 @@
         await _formDialog.OpenEditAsync(driverId);
    ============================================================================ *@
 @using TaxiCarManagement_UI.Extensions
+@using TaxiCarManagement_UI.Services
+@using System.Text.RegularExpressions
 @inject IDriverService DriverService
 @inject ISnackbar Snackbar
 
@@ -23,34 +25,28 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="الاسم" @bind-Text="_model.FullName"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل الاسم فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل الاسم فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="اللقب" @bind-Text="_model.SureName"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل اللقب فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل اللقب فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="اسم الوالدة" @bind-Text="_model.MotherName"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل اسم الوالدة فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل اسم الوالدة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="مكان الولادة" @bind-Text="_model.PlaceOfBirth"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل مكان الولادة فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل مكان الولادة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudDatePicker Label="تاريخ الميلاد" Date="@ToDateOnly(_model.DateOfBirth)"
-                                           DateChanged="@(d => _model.DateOfBirth = d ?? default)"
-                                           Variant="Variant.Outlined" Required="true"
+                            <MudDatePicker Label="تاريخ الميلاد" Date="@ToDateTime(_model.DateOfBirth)" DateChanged="@((DateTime? date) =>
+                                               _model.DateOfBirth = ToDateOnly(date))" Variant="Variant.Outlined" Required="true"
                                            RequiredError="حقل تاريخ الميلاد فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="الجنسية" @bind-Text="_model.Nationality"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل الجنسية فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل الجنسية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudSelect T="MaritalStatus" Label="الحالة الاجتماعية" @bind-Value="_model.MaritalStatus"
@@ -63,12 +59,12 @@
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="الوظيفة الحالية" @bind-Text="_model.CurrentJob"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل الوظيفة الحالية فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل الوظيفة الحالية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="مسار صورة السائق (اختياري)" @bind-Text="_model.DriverImagePath"
-                                          Variant="Variant.Outlined" Placeholder="images/default.png" />
+                            <MudTextField T="string" Label="مسار صورة السائق (اختياري)"
+                                          @bind-Text="_model.DriverImagePath" Variant="Variant.Outlined"
+                                          Placeholder="images/default.png" />
                         </MudItem>
                     </MudGrid>
                 </MudTabPanel>
@@ -77,18 +73,15 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="العنوان" @bind-Text="_model.Address"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل العنوان فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل العنوان فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="المحلة/المنطقة" @bind-Text="_model.Locality"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل المحلة فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل المحلة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="أقرب نقطة دالة" @bind-Text="_model.NearestLandMark"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل أقرب نقطة دالة فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل أقرب نقطة دالة فارغ" />
                         </MudItem>
                     </MudGrid>
                 </MudTabPanel>
@@ -97,45 +90,39 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="رقم الهوية" @bind-Text="_model.IdentityNumber"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل رقم الهوية فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الهوية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="الرقم الوطني" @bind-Text="_model.NationalNo"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل الرقم الوطني فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل الرقم الوطني فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="رقم التسجيل" @bind-Text="_model.RegistrationNo"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل رقم التسجيل فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم التسجيل فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="رقم رخصة القيادة" @bind-Text="_model.LicenseNumber"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل رقم الرخصة فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الرخصة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudDatePicker Label="انتهاء رخصة القيادة" Date="@ToDateOnly(_model.LicenseExpireDate)"
-                                           DateChanged="@(d => _model.LicenseExpireDate = d ?? default)"
-                                           Variant="Variant.Outlined" Required="true"
+                            <MudDatePicker Label="انتهاء رخصة القيادة" Date="@ToDateTime(_model.LicenseExpireDate)"
+                                           DateChanged="@((DateTime? date) =>
+                                               _model.LicenseExpireDate = ToDateOnly(date))" Variant="Variant.Outlined" Required="true"
                                            RequiredError="حقل انتهاء الرخصة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="رقم الجواز" @bind-Text="_model.PassportNo"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل رقم الجواز فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الجواز فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudDatePicker Label="انتهاء الجواز" Date="@ToDateOnly(_model.PassportExpireDate)"
-                                           DateChanged="@(d => _model.PassportExpireDate = d ?? default)"
-                                           Variant="Variant.Outlined" Required="true"
-                                           RequiredError="حقل انتهاء الجواز فارغ" />
+                            <MudDatePicker Label="انتهاء الجواز" Date="@ToDateTime(_model.PassportExpireDate)"
+                                           DateChanged="@((DateTime? date) =>
+                                               _model.PassportExpireDate = ToDateOnly(date))"
+                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل انتهاء الجواز فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
                             <MudTextField T="string" Label="مكان الإصدار" @bind-Text="_model.PlaceOfIssue"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل مكان الإصدار فارغ" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل مكان الإصدار فارغ" />
                         </MudItem>
                     </MudGrid>
                 </MudTabPanel>
@@ -144,15 +131,18 @@
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="6">
                             <MudTextField T="string" Label="رقم الهاتف" @bind-Text="_model.PhoneNumber"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل الهاتف فارغ"
-                                          Validation="new RegexValidator(@"^[0-9+\- ]{7,15}$", "رقم هاتف غير صالح")" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل الهاتف فارغ" Validation="@((string value) =>
+                                          Regex.IsMatch(value ?? "", @"^[0-9+\- ]{7,15}$")
+                                          ? null
+                                          : "رقم هاتف غير صالح")" />
                         </MudItem>
                         <MudItem xs="12" md="6">
                             <MudTextField T="string" Label="هاتف أحد الأقارب" @bind-Text="_model.RelativePhoneNumber"
-                                          Variant="Variant.Outlined" Required="true"
-                                          RequiredError="حقل هاتف قريب فارغ"
-                                          Validation="new RegexValidator(@"^[0-9+\- ]{7,15}$", "رقم هاتف غير صالح")" />
+                                          Variant="Variant.Outlined" Required="true" RequiredError="حقل هاتف قريب فارغ"
+                                          Validation="@((string value) =>
+                                          Regex.IsMatch(value ?? "", @"^[0-9+\- ]{7,15}$")
+                                          ? null
+                                          : "رقم هاتف غير صالح")" />
                         </MudItem>
                     </MudGrid>
                 </MudTabPanel>
@@ -255,4 +245,15 @@
 
     private static DateTime? ToDateOnly(DateOnly value)
         => value == default ? null : value.ToDateTime(TimeOnly.MinValue);
+
+
+    private static DateTime? ToDateTime(DateOnly value)
+    => value == default
+        ? null
+        : value.ToDateTime(TimeOnly.MinValue);
+
+    private static DateOnly ToDateOnly(DateTime? value)
+        => value.HasValue
+            ? DateOnly.FromDateTime(value.Value)
+            : default;
 }

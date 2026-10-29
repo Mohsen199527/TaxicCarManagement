@@ -1,29 +1,52 @@
-﻿using TaxiCarManagement_Api.Domain;
+using Microsoft.AspNetCore.Mvc;
+using TaxiCarManagement_Api.Common;
+using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
+using TaxiCarManagement_Api.Services;
 
 namespace TaxiCarManagement_Api.Features.TaxiCars
 {
     public static class TaxiCarOwnerTransfer
     {
-        public record Command(Guid TaxiCarId, Guid NewOwnerId);
+        public record Command(Guid TaxiCarId, Guid CurrentOwnerId, Guid NewOwnerId);
 
-        public async static Task Handler(Command command, IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler(
+            [FromBody] Command command,
+            [FromServices] IUnitOfWork unitOfWork,
+            [FromServices] TransferTaxiCarOwnershipService transferService)
         {
-            var newDriver = await unitOfWork.GetRepository<Driver>().GetByIdAsync(command.NewOwnerId)
-                ?? throw new Exception("Driver not found");
+            try
+            {
+                var newDriver = await unitOfWork.GetRepository<Driver>().GetByIdAsync(command.NewOwnerId);
+                if (newDriver is null)
+                    return Result<bool>.FailureResult("السائق غير موجودة");
 
-            var taxiCar = await unitOfWork.GetRepository<TaxiCar>().GetByIdAsync(command.TaxiCarId)
-                ?? throw new Exception("Taxi car not found");
+                var currentDriver = await unitOfWork.GetRepository<Driver>().GetByIdAsync(command.CurrentOwnerId);
+                if (currentDriver is null)
+                    return Result<bool>.FailureResult("السائق غير موجود");
 
-            taxiCar.Transfer(newDriver.Id);
+                var taxiCar = await unitOfWork.GetRepository<TaxiCar>().GetByIdAsync(command.TaxiCarId);
+                if (taxiCar is null)
+                    return Result<bool>.FailureResult("السيارة غير موجودة");
 
-            unitOfWork.GetRepository<TaxiCar>().Update(taxiCar);
-            await unitOfWork.CommitAsync();
+                transferService.Transfer(currentDriver, newDriver, taxiCar);
+
+                // raise event to hanlde via archieve or .....
+
+                await unitOfWork.CommitAsync();
+
+                return Result<bool>.SuccessResult(true, "تم نقل الملكية لسيارة");
+            }
+            catch (Exception ex)
+            {
+                return Result<bool>.SuccessResult(true, ex.Message);
+            }
+
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapPost("/taxi-car-owner-transfer", Handler);
+            app.MapPut("/taxi-car-owner-transfer", Handler);
         }
     }
 }

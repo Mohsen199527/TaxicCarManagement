@@ -163,13 +163,12 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
             // EF Core 9 + SQL Server: native primitive-collection mapping to a
             // JSON column (queryable via JSON_VALUE / OPENJSON). The domain
             // type stays List<Guid>; no value converter is required.
-            entity.Property(d => d.TaxiCarIds)
-                  .HasColumnType("nvarchar(max)")
-                  .IsRequired();
 
-            entity.Metadata
-                .FindProperty(nameof(Driver.TaxiCarIds))!
-                .SetElementType(typeof(Guid));
+            entity.Property<List<Guid>>("_ownerTaxiCarIds")
+                .HasColumnName("OwnerTaxiCarIds");
+
+            entity.Property<List<Guid>>("_sharedTaxiCarIds")
+                .HasColumnName("SharedTaxiCarIds");
         }
     }
 }

@@ -67,7 +67,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     d.ContactInfo.PhoneNo,
                     d.ContactInfo.RelativePhoneNo,
                     d.DriverState.ToString(),
-                    d.TaxiCarIds))
+                    d.OwnerTaxiCarIds))
                 .FirstOrDefaultAsync();
 
             if (driver is null)

@@ -12,8 +12,8 @@ namespace TaxiCarManagement_Api.Features.Cars
         public static async Task<Result<IReadOnlyList<Response>>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
         {
             var cars = await unitOfWork.GetRepository<Domain.Car>()
-                .FindAsync(car => car.Brand.Contains(request.Search) || car.Model.Contains(request.Search))
-                .Select(car => new Response(car.Id, $"{car.Brand}, {car.Model}"))
+                .FindAsync(car => car.Company.Contains(request.Search) || car.Model.Contains(request.Search))
+                .Select(car => new Response(car.Id, $"{car.Company}, {car.Model}"))
                 .ToListAsync();
 
             return Result<IReadOnlyList<Response>>.SuccessResult(cars);

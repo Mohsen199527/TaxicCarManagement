@@ -58,7 +58,7 @@
                     else
                     {
                         <MudTable Items="@_drivers" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm"
-                                  OnRowClick="OnRowClicked">
+                                  OnRowClick="@((TableRowClickEventArgs<DriverModel> args) => OnRowClicked(args))">
                             @* الأعمدة مطابقة لحقول الكيان الجذري Driver *@
                             <HeaderContent>
                                 <MudTh>السائق</MudTh>

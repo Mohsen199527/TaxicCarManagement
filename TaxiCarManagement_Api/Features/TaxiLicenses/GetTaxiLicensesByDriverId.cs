@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
@@ -8,6 +10,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
     public static class GetTaxiLicensesByDriverId
     {
         public record Request(Guid DriverId, int PageNo = 1, int RowsPerPage = 30);
+
         public record Response(IReadOnlyList<TaxiLicenseDto> Drivers, int PageCount);
 
         public record TaxiLicenseDto(
@@ -19,7 +22,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
             LicenseState LicenseState,
             HandOverState HandOverState);
 
-        public async static Task<Result<Response>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
+        public async static Task<Result<Response>> Handler([AsParameters] Request request, [FromServices] IUnitOfWork unitOfWork)
         {
             var taxiLicenseRepository = unitOfWork.GetRepository<TaxiLicense>();
 
@@ -33,7 +36,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                 .Skip((request.PageNo - 1) * request.RowsPerPage)
                 .Take(request.RowsPerPage)
                 .Select(lic => new TaxiLicenseDto(
-                    $"{lic.TaxiCar.Car.Brand}, {lic.TaxiCar.Car.Model}",
+                    $"{lic.TaxiCar.Car.Company}, {lic.TaxiCar.Car.Model}",
                     $"{lic.TaxiCar.ReferenceNumber}",
                     $"{lic.TaxiCar.SerialNumber}",
                     $"{lic.TaxiCar.PlateNumber}",

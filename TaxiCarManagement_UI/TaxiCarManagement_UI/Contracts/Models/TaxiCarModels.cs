@@ -9,7 +9,6 @@
         public string EngineNumber { get; set; }
         public string VIN { get; set; }
         public string PlateNumber { get; set; }
-        public DateTime? LastTaxiLicenseDate { get; set; }
         public DateTime? TechnicalInspection { get; set; }
         public DateTime? InsuranceExpireDate { get; set; }
     }

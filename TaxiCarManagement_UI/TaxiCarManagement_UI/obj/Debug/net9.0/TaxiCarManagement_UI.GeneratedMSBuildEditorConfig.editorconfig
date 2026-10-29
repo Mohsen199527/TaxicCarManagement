@@ -57,12 +57,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRGFzaGJvYXJkL0Rhc2hib2FyZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Driver/AssignTaxiCarDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRHJpdmVyL0Fzc2lnblRheGlDYXJEaWFsb2cucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Driver/Driver.razor]
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRHJpdmVyL0RyaXZlci5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Driver/DriverDetailDialog.razor]
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRHJpdmVyL0RyaXZlckRldGFpbERpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Driver/DriverFormDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRHJpdmVyL0RyaXZlckZvcm1EaWFsb2cucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Errors/Error.razor]

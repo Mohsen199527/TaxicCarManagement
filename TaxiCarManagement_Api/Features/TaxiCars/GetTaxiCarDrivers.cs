@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
@@ -7,21 +8,23 @@ namespace TaxiCarManagement_Api.Features.TaxiCars
 {
     public static class GetTaxiCarDrivers
     {
-        public record Request(Guid TaxiCarId, string Keyword, bool IsAssigned);
-        public record Response(Guid Id, string FullName);
+        public record Request(Guid TaxiCarId);
+        public record Response(Guid Id, string FullName, string RelationShip);
 
-        public static async Task<Result<IReadOnlyList<Response>>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
+        public static async Task<Result<IReadOnlyList<Response>>> Handler([AsParameters] Request request, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
-                var taxiCar = await unitOfWork.GetRepository<TaxiCar>()
-                    .GetByIdAsync(request.TaxiCarId) ?? throw new Exception("TaxiCar is not exist");
+                if (await unitOfWork.GetRepository<TaxiCar>().IsExist(t => t.Id == request.TaxiCarId) is false)
+                    return Result<IReadOnlyList<Response>>.FailureResult("لا وجود لسيارة");
 
                 var drivers = await unitOfWork.GetRepository<Driver>()
-                    .FindAsync(d =>
-                        d.PersonalInfo.FullName.Contains(request.Keyword) &&
-                        (request.IsAssigned ? taxiCar.DriverIds.Contains(d.Id) : !taxiCar.DriverIds.Contains(d.Id)))
-                    .Select(driver => new Response(driver.Id, driver.PersonalInfo.FullName))
+                    .FindAsync(d => d.OwnerTaxiCarIds.Contains(request.TaxiCarId)
+                    || d.SharedTaxiCarIds.Contains(request.TaxiCarId))
+                    .Select(d => new Response(
+                        d.Id,
+                        d.PersonalInfo!.FullName,
+                        d.OwnerTaxiCarIds.Contains(request.TaxiCarId) ? "مالك" : "مشترك"))
                     .ToListAsync();
 
                 return Result<IReadOnlyList<Response>>.SuccessResult(drivers);

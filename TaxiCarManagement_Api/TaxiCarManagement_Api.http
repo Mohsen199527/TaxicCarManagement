@@ -15,35 +15,35 @@ Content-Type: application/json
 Accept: application/json
 
 {
-"driverImagePath": "images/drivers/driver-001.png",
-"fullName": "Mohamed Ahmed",
-"sureName": "Al-Misrati",
-"motherName": "Fatima Ali",
-"pob": "Tripoli",
-"dob": "1995-06-15",
-"nationality": "Libyan",
-"maritalStatus": 1,
-"currentJob": "Driver",
-"address": "Tripoli",
-"locality": "Al-Andalus",
-"nearestLandMark": "Near the central hospital",
-"identityNumber": "123456789",
-"licenseNumber": "LIC-2026-001",
-"licenseExpireDate": "2028-12-31",
-"passportNo": "P1234567",
-"passportExpireDate": "2030-05-20",
-"placeOfIssue": "Tripoli",
-"registrationNo": "REG-2026-001",
-"nationalNo": "119950123456",
-"phoneNumber": "0911234567",
-"relativePhoneNumber": "0921234567"
+  "id": "a62d8f41-7b39-4e25-9c16-5d2a8f713604",
+  "driverImagePath": null,
+  "fullName": "علي مفتاح",
+  "sureName": "الورفلي",
+  "motherName": "فاطمة سالم",
+  "pob": "بنغازي",
+  "dob": "1988-03-22",
+  "nationality": "ليبي",
+  "maritalStatus": 1,
+  "currentJob": "سائق أجرة",
+  "address": "بنغازي، الليثي",
+  "locality": "البركة",
+  "nearestLandMark": "بالقرب من مستشفى الجلاء",
+  "identityNumber": "284736195",
+  "licenseNumber": "LIC-2026-014",
+  "licenseExpireDate": "2029-08-15",
+  "passportNo": "P8472619",
+  "passportExpireDate": "2031-11-30",
+  "placeOfIssue": "بنغازي",
+  "registrationNo": "REG-2026-014",
+  "nationalNo": "188032212345",
+  "phoneNumber": "0912345678",
+  "relativePhoneNumber": "0923456789"
 }
 
 ### Update Driver
 PUT {{TaxiCarManagement_Api_HostAddress}}/update-driver
 Content-Type: application/json
 Accept: application/json
-
 {
   "id": "0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0",
   "driverImagePath": null,

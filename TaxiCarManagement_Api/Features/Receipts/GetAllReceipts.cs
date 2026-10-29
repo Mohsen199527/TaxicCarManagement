@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
@@ -11,7 +12,7 @@ namespace TaxiCarManagement_Api.Features.Receipts
         public record Response(IReadOnlyList<ReceiptDto> Receipts, int PageCount);
         public record ReceiptDto(Guid Id, string DriverName, string Description, decimal Amount);
 
-        public async static Task<Result<Response>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
+        public async static Task<Result<Response>> Handler([AsParameters] Request request, [FromServices] IUnitOfWork unitOfWork)
         {
             var query = unitOfWork.GetRepository<Receipt>()
                 .FindAsync(receipt => receipt.Description.Contains(request.Search)

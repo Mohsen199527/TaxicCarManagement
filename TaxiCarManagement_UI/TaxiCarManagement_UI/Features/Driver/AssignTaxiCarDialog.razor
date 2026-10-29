@@ -1,3 +1,4 @@
+@using TaxiCarManagement_UI.Services
 @* ============================================================================
     Assign Taxi Car Dialog — Feature: Driver
     إسناد سيارة أجرة لسائق — يقابل POST /assign-taxi-car (AssignTaxiCar) في الـ API.
@@ -41,10 +42,6 @@
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudTextField T="string" Label="VIN" @bind-Value="_form.VIN" Variant="Variant.Outlined" />
-            </MudItem>
-            <MudItem xs="12" md="4">
-                <MudDatePicker Label="تاريخ آخر تصريح أجرة" @bind-Date="_form.LastTaxiLicenseDate"
-                               Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="4">
                 <MudDatePicker Label="تاريخ الفحص الفني" @bind-Date="_form.TechnicalInspection"

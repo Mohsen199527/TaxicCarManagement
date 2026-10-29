@@ -1,3 +1,11 @@
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.csproj.AssemblyReference.cache
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/rpswa.dswa.cache.json
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.GeneratedMSBuildEditorConfig.editorconfig
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.AssemblyInfoInputs.cache
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.AssemblyInfo.cs
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.csproj.CoreCompileInputs.cache
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.MvcApplicationPartsAssemblyInfo.cache
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.sourcelink.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/appsettings.Development.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/appsettings.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/TaxiCarManagement_Api.staticwebassets.endpoints.json
@@ -139,14 +147,6 @@
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/runtimes/win/lib/net6.0/System.Runtime.Caching.dll
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/runtimes/win/lib/net6.0/System.Security.Cryptography.ProtectedData.dll
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/bin/Debug/net9.0/runtimes/win/lib/net6.0/System.Windows.Extensions.dll
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.csproj.AssemblyReference.cache
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/rpswa.dswa.cache.json
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.GeneratedMSBuildEditorConfig.editorconfig
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.AssemblyInfoInputs.cache
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.AssemblyInfo.cs
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.csproj.CoreCompileInputs.cache
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.MvcApplicationPartsAssemblyInfo.cache
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/TaxiCarManagement_Api.sourcelink.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/rjimswa.dswa.cache.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/rjsmrazor.dswa.cache.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_Api/obj/Debug/net9.0/rjsmcshtml.dswa.cache.json

@@ -28,7 +28,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("Brand")
+                    b.Property<string>("Company")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
@@ -42,11 +42,11 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("ReleaseYear")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -76,12 +76,18 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<Guid?>("ReviewBy")
                         .HasColumnType("uniqueidentifier");
 
-                    b.PrimitiveCollection<string>("TaxiCarIds")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");
+
+                    b.PrimitiveCollection<string>("_ownerTaxiCarIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("OwnerTaxiCarIds");
+
+                    b.PrimitiveCollection<string>("_sharedTaxiCarIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("SharedTaxiCarIds");
 
                     b.HasKey("Id");
 
@@ -129,23 +135,8 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
-                    b.PrimitiveCollection<string>("DriverIds")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("EngineNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("InsuranceExpireDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("LastTaxiLicenseDate")
-                        .HasColumnType("datetime2");
-
-                    b.PrimitiveCollection<string>("OldOwners")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateOnly>("InsuranceExpireDate")
+                        .HasColumnType("Date");
 
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uniqueidentifier");
@@ -162,11 +153,8 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.PrimitiveCollection<string>("TaxiLicenseIds")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("TechnicalInspection")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("TechnicalInspection")
+                        .HasColumnType("Date");
 
                     b.Property<DateTime?>("UpdateDate")
                         .HasColumnType("datetime2");

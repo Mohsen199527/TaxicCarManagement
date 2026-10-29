@@ -5,6 +5,8 @@
 //  Lives inside the Driver feature folder next to Driver.razor / DriverService.cs
 // ============================================================================
 
+using TaxiCarManagement_UI.Extensions;
+
 namespace TaxiCarManagement_UI.Features.Driver;
 
 // ===================== Enums (mirror API Domain) =====================

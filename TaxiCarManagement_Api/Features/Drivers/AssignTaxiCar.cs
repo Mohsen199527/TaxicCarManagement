@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Filters.DriverFilter;
@@ -15,11 +16,12 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string EngineNumber,
             string VIN,
             string PlateNumber,
-            DateTime? LastTaxiLicenseDate,
-            DateTime TechnicalInspection,
-            DateTime InsuranceExpireDate);
+            DateOnly TechnicalInspection,
+            DateOnly InsuranceExpireDate);
 
-        public static async Task<IResult> Handler(AssignTaxiCarCommand command, IUnitOfWork unitOfWork)
+        public static async Task<Result<bool>> Handler(
+            [FromBody] AssignTaxiCarCommand command,
+            [FromServices] IUnitOfWork unitOfWork)
         {
             var driverRepository = unitOfWork.GetRepository<Driver>();
             var carRepository = unitOfWork.GetRepository<Car>();
@@ -27,37 +29,34 @@ namespace TaxiCarManagement_Api.Features.Drivers
 
             var driver = await driverRepository.GetByIdAsync(command.OwnerId);
             if (driver is null)
-                return Results.BadRequest(Result<bool>.FailureResult("السائق غير موجود"));
+                return Result<bool>.FailureResult("السائق غير موجود");
 
             var car = await carRepository.GetByIdAsync(command.CarId);
             if (car is null)
-                return Results.BadRequest(Result<bool>.FailureResult("السيارة غير موجودة"));
+                return Result<bool>.FailureResult("السيارة غير موجودة");
 
             if (command.TechnicalInspection == default || command.InsuranceExpireDate == default)
-                return Results.BadRequest(Result<bool>.FailureResult("تاريخ الفحص الفني أو التأمين غير صحيح"));
+                return Result<bool>.FailureResult("تاريخ الفحص الفني أو التأمين غير صحيح");
 
             var taxiCar = TaxiCar.Create(
                 command.OwnerId,
                 car.Id,
                 command.ReferenceNumber,
                 command.SerialNumber,
-                command.EngineNumber,
                 command.VIN,
                 command.PlateNumber,
-                command.LastTaxiLicenseDate ?? DateTime.UtcNow,
                 command.TechnicalInspection,
                 command.InsuranceExpireDate);
+
             taxiCar.CreateDate = DateTime.UtcNow;
 
             await taxiCarRepository.AddAsync(taxiCar);
 
-            driver.TaxiCarIds.Add(taxiCar.Id);
-
-            driverRepository.Update(driver);
+            driver.AddTaxiCar(taxiCar.Id);
 
             await unitOfWork.CommitAsync();
 
-            return Results.Ok(Result<Guid>.SuccessResult(taxiCar.Id, "تم تعين سيارة لسائق"));
+            return Result<bool>.SuccessResult(true, "تم تعين سيارة لسائق");
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)

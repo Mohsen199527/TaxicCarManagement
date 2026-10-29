@@ -11,7 +11,8 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
             entity.HasKey(tc => tc.Id);
             entity.Property(tc => tc.ReferenceNumber).HasMaxLength(100);
             entity.Property(tc => tc.SerialNumber).HasMaxLength(100);
-            entity.Property(tc => tc.EngineNumber).HasMaxLength(100);
+            entity.Property(tc => tc.TechnicalInspection).HasColumnType("Date");
+            entity.Property(tc => tc.InsuranceExpireDate).HasColumnType("Date");
             entity.Property(tc => tc.VIN).HasMaxLength(100);
             entity.Property(tc => tc.PlateNumber).HasMaxLength(20);
             entity.HasOne(tc => tc.Car)

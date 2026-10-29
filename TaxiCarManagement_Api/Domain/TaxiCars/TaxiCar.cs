@@ -1,85 +1,142 @@
-﻿namespace TaxiCarManagement_Api.Domain
+﻿
+namespace TaxiCarManagement_Api.Domain;
+
+public class TaxiCar : AggregateRoot
 {
-    public class TaxiCar
-        : AggregateRoot
+    public Guid CarId { get; private set; }
+
+    public string? ReferenceNumber { get; private set; }
+    public string? SerialNumber { get; private set; }
+    public string? VIN { get; private set; }
+    public string? PlateNumber { get; private set; }
+
+    public DateOnly TechnicalInspection { get; private set; }
+    public DateOnly InsuranceExpireDate { get; private set; }
+
+    public Guid OwnerId { get; private set; }
+
+    public Car? Car { get; private set; }
+
+
+    public static TaxiCar Create(
+        Guid ownerId,
+        Guid carId,
+        string referenceNumber,
+        string serialNumber,
+        string vin,
+        string plateNumber,
+        DateOnly technicalInspection,
+        DateOnly insuranceExpireDate)
     {
-        public Guid CarId { get; private set; }
-        public string? ReferenceNumber { get; private set; }
-        public string? SerialNumber { get; set; }
-        public string? EngineNumber { get; set; }
-        public string? VIN { get; private set; }
-        public string? PlateNumber { get; private set; }
-        public DateTime? LastTaxiLicenseDate { get; private set; }
-        public DateTime TechnicalInspection { get; private set; }
-        public DateTime InsuranceExpireDate { get; private set; }
-        public Guid OwnerId { get; private set; }
-        public List<Guid> OldOwners { get; private set; } = [];
+        ValidateIdentity(
+            carId,
+            referenceNumber,
+            serialNumber,
+            vin,
+            plateNumber);
+        ValidateTechnicalInspection(technicalInspection);
+        ValidateInsuranceExpireDate(insuranceExpireDate);
 
-        public Car? Car { get; set; }
+        if (ownerId == Guid.Empty)
+            throw new DomainException("معرف مالك السيارة غير صالح");
 
-        public List<Guid>? TaxiLicenseIds { get; private set; } = [];
-        public List<Guid> DriverIds { get; private set; } = [];
-
-        public static TaxiCar Create(
-            Guid ownerId,
-            Guid carId,
-            string referenceNumber,
-            string serialNumber,
-            string engineNumber,
-            string vin,
-            string plateNumber,
-            DateTime lastTaxiLicenseDate,
-            DateTime technicalInspection,
-            DateTime insuranceExpireDate)
+        return new TaxiCar
         {
-            return new TaxiCar
-            {
-                OwnerId = ownerId,
-                CarId = carId,
-                ReferenceNumber = referenceNumber,
-                SerialNumber = serialNumber,
-                EngineNumber = engineNumber,
-                VIN = vin,
-                PlateNumber = plateNumber,
-                LastTaxiLicenseDate = lastTaxiLicenseDate,
-                TechnicalInspection = technicalInspection,
-                InsuranceExpireDate = insuranceExpireDate
-            };
-        }
+            OwnerId = ownerId,
+            CarId = carId,
+            ReferenceNumber = referenceNumber.Trim(),
+            SerialNumber = serialNumber.Trim(),
+            VIN = vin.Trim(),
+            PlateNumber = plateNumber.Trim(),
+            TechnicalInspection = technicalInspection,
+            InsuranceExpireDate = insuranceExpireDate
+        };
+    }
 
-        public void Transfer(Guid newOwnerId)
-        {
-            OldOwners.Add(OwnerId);
-            OwnerId = newOwnerId;
-        }
+    public void UpdateDetails(
+        Guid carId,
+        string referenceNumber,
+        string serialNumber,
+        string vin,
+        string plateNumber)
+    {
+        ValidateIdentity(
+            carId,
+            referenceNumber,
+            serialNumber,
+            vin,
+            plateNumber);
 
-        public void AddDriver(Guid driverId)
-            => DriverIds.Add(driverId);
+        CarId = carId;
+        ReferenceNumber = referenceNumber.Trim();
+        SerialNumber = serialNumber.Trim();
+        VIN = vin.Trim();
+        PlateNumber = plateNumber.Trim();
+    }
 
-        public void RemoveDriver(Guid driverId)
-            => DriverIds.Remove(driverId);
+    public void ChangeOwner(Guid newOwnerId)
+    {
+        if (newOwnerId == Guid.Empty)
+            throw new DomainException("معرف المالك الجديد غير صالح");
 
-        public void AddOldOwner(Guid oldOwnerId)
-            => OldOwners.Add(oldOwnerId);
+        if (OwnerId == newOwnerId)
+            return;
 
-        public void UpdateTaxiCar(TaxiCar updatedTaxiCar)
-        {
-            ReferenceNumber = updatedTaxiCar.ReferenceNumber;
-            SerialNumber = updatedTaxiCar.SerialNumber;
-            EngineNumber = updatedTaxiCar.EngineNumber;
-            VIN = updatedTaxiCar.VIN;
-            PlateNumber = updatedTaxiCar.PlateNumber;
-            LastTaxiLicenseDate = updatedTaxiCar.LastTaxiLicenseDate;
-            TechnicalInspection = updatedTaxiCar.TechnicalInspection;
-            InsuranceExpireDate = updatedTaxiCar.InsuranceExpireDate;
-        }
+        OwnerId = newOwnerId;
+    }
 
-        public void AddTaxiLicense(Guid taxiLicenseId)
-        {
-            if (taxiLicenseId == Guid.Empty)
-                throw new InvalidOperationException("Empty guid");
+    public void RenewTechnicalInspection(DateOnly expireDate)
+    {
+        ValidateTechnicalInspection(expireDate);
+        TechnicalInspection = expireDate;
+    }
 
-            TaxiLicenseIds?.Add(taxiLicenseId);
-        }
+    public void RenewInsuranceExpireDate(DateOnly expireDate)
+    {
+        ValidateInsuranceExpireDate(expireDate);
+        InsuranceExpireDate = expireDate;
+    }
+
+    private static void ValidateIdentity(
+        Guid carId,
+        string referenceNumber,
+        string serialNumber,
+        string vin,
+        string plateNumber)
+    {
+        if (carId == Guid.Empty)
+            throw new DomainException("معرف السيارة غير صالح");
+
+        if (string.IsNullOrWhiteSpace(referenceNumber))
+            throw new DomainException("رقم الإشارة مطلوب");
+
+        if (string.IsNullOrWhiteSpace(serialNumber))
+            throw new DomainException("الرقم التسلسلي مطلوب");
+
+        if (string.IsNullOrWhiteSpace(vin))
+            throw new DomainException("رقم الهيكل مطلوب");
+
+        if (string.IsNullOrWhiteSpace(plateNumber))
+            throw new DomainException("رقم اللوحة مطلوب");
+    }
+
+    private static void ValidateTechnicalInspection(DateOnly date)
+    {
+        if (date == default)
+            throw new DomainException("تاريخ الفحص الفني غير صالح");
+
+        if (date <= DateOnly.FromDateTime(DateTime.Today))
+            throw new DomainException(
+                "يجب أن يكون تاريخ انتهاء الفحص الفني بعد تاريخ اليوم");
+    }
+
+    private static void ValidateInsuranceExpireDate(DateOnly date)
+    {
+        if (date == default)
+            throw new DomainException("تاريخ انتهاء التأمين غير صالح");
+
+        if (date <= DateOnly.FromDateTime(DateTime.Today))
+            throw new DomainException(
+                "يجب أن يكون تاريخ انتهاء التأمين بعد تاريخ اليوم");
     }
 }

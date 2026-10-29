@@ -22,7 +22,7 @@ public static class ApproveDriver
                 return Result<bool>.FailureResult("السائق غير موجود");
 
 
-            driver.Approved(Guid.NewGuid(), DateTime.Now);
+            driver.Approve(Guid.NewGuid(), DateTime.Now);
 
             await unitOfWork.CommitAsync();
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
@@ -23,15 +24,17 @@ namespace TaxiCarManagement_Api.Features.Cars
             int Year,
             int EnginCapacity);
 
-        public async static Task<Result<Response>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
+        public async static Task<Result<Response>> Handler(
+            [AsParameters] Request request,
+            [FromServices] IUnitOfWork unitOfWork)
         {
             var skip = (request.PageNo - 1) * request.RowsPerPage;
 
-            var query = unitOfWork.GetRepository<Domain.Car>()
+            var query = unitOfWork.GetRepository<Car>()
                 .FindAsync(car =>
-                car.Brand.Contains(request.Brand)
+                car.Company.Contains(request.Brand)
                 || car.Model.Contains(request.Model)
-                || (!request.Year.HasValue || car.Year == request.Year)
+                || (!request.Year.HasValue || car.ReleaseYear == request.Year)
                 || (!request.EnginCapacity.HasValue || request.EnginCapacity == request.EnginCapacity)
                 );
 
@@ -41,9 +44,9 @@ namespace TaxiCarManagement_Api.Features.Cars
                 .Skip(skip)
                 .Take(request.RowsPerPage)
                 .Select(car => new CarDto(
-                    car.Brand,
+                    car.Company,
                     car.Model,
-                    car.Year,
+                    car.ReleaseYear,
                     car.EnginCapacity))
                 .ToListAsync();
 

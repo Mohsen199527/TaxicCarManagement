@@ -1,4 +1,5 @@
-﻿using TaxiCarManagement_Api.Domain;
+﻿using Microsoft.AspNetCore.Mvc;
+using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
 
 namespace TaxiCarManagement_Api.Features.Cars
@@ -7,7 +8,9 @@ namespace TaxiCarManagement_Api.Features.Cars
     {
         public record Command(string Make, string Model, int Year, int EnginCapacity);
 
-        public static async Task Handler(Command command, IUnitOfWork unitOfWork)
+        public static async Task Handler(
+            [FromBody] Command command,
+            [FromServices] IUnitOfWork unitOfWork)
         {
             var car = Car.Create(command.Make, command.Model, command.Year, command.EnginCapacity);
 

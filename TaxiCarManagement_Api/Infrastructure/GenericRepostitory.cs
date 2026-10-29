@@ -1,4 +1,5 @@
 ﻿using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using TaxiCarManagement_Api.Domain;
 
 namespace TaxiCarManagement_Api.Infrastructure
@@ -9,6 +10,7 @@ namespace TaxiCarManagement_Api.Infrastructure
         IQueryable<TEntity> GetAllAsync();
         IQueryable<TEntity> FindAsync(Expression<Func<TEntity, bool>> predicate);
         Task AddAsync(TEntity entity);
+        Task<bool> IsExist(Expression<Func<TEntity, bool>> predicate);
         void Update(TEntity entity);
         void Remove(TEntity entity);
     }
@@ -27,6 +29,9 @@ namespace TaxiCarManagement_Api.Infrastructure
 
         public async Task<TEntity?> GetByIdAsync(object id)
             => await ctx.Set<TEntity>().FindAsync(id);
+
+        public async Task<bool> IsExist(Expression<Func<TEntity, bool>> predicate)
+            => await ctx.Set<TEntity>().AnyAsync(predicate);
 
         public void Remove(TEntity entity)
             => ctx.Set<TEntity>().Remove(entity);

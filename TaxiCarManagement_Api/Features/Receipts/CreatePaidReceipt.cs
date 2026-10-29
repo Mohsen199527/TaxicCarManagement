@@ -1,4 +1,5 @@
-﻿using TaxiCarManagement_Api.Common;
+﻿using Microsoft.AspNetCore.Mvc;
+using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
 
@@ -7,7 +8,7 @@ namespace TaxiCarManagement_Api.Features.Receipts
     public static class CreatePaidReceipt
     {
         public record Command(Guid DriverId, decimal Paid, string? Description);
-        public static async Task<Result<bool>> Handler(Command command, IUnitOfWork unitOfWork)
+        public static async Task<Result<bool>> Handler([FromBody] Command command, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
