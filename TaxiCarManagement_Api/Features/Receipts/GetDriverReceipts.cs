@@ -20,8 +20,8 @@ namespace TaxiCarManagement_Api.Features.Receipts
             {
                 var query = unitOfWork.GetRepository<Receipt>()
                     .FindAsync(receipt => 
-                    (string.IsNullOrWhiteSpace(request.Search) 
-                    || receipt.Description!.Contains(request.Search ?? string.Empty)));
+                    string.IsNullOrWhiteSpace(request.Search) 
+                    || receipt.Description!.Contains(request.Search));
 
                 var pageCount = (int)Math.Ceiling((await query.CountAsync()) / (double)request.RowsPerPage);
 
