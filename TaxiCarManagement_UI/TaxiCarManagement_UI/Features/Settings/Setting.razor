@@ -1,0 +1,157 @@
+@page "/settings"
+@using TaxiCarManagement_UI.Services
+@rendermode InteractiveServer
+@inject ISettingServices SettingService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
+    <MudGrid Spacing="4" Class="bento-grid">
+        <MudItem xs="12" lg="8" Class="bento-item bento-tall">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent>
+                    <MudText Typo="Typo.h3" Class="pb-5">إعدادات الشركة</MudText>
+
+                    @if (_loading)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (_error is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync">
+                            إعادة المحاولة
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" md="6">
+                                <MudTextField T="string" Label="اسم الشركة" @bind-Value="_form.CompanyName"
+                                              Variant="Variant.Outlined" Required="true"
+                                              RequiredError="اسم الشركة مطلوب" />
+                            </MudItem>
+                            <MudItem xs="12" md="6">
+                                <MudTextField T="string" Label="رمز/تسمية تصريح الأجرة"
+                                              @bind-Value="_form.TaxiLicenseNotation"
+                                              Variant="Variant.Outlined" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField T="string" Label="مسار شعار الشركة"
+                                              @bind-Value="_form.CompanyLogoPath"
+                                              Variant="Variant.Outlined" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField T="string" Label="وصف الشركة" Lines="3"
+                                              @bind-Value="_form.Description"
+                                              Variant="Variant.Outlined" />
+                            </MudItem>
+                        </MudGrid>
+
+                        <div class="d-flex justify-end mt-4">
+                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Save"
+                                       OnClick="SaveAsync" Disabled="_saving">
+                                @if (_saving)
+                                {
+                                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+                                }
+                                حفظ التغييرات
+                            </MudButton>
+                        </div>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <MudItem xs="12" lg="4" Class="bento-item bento-tall">
+            <MudCard Class="pa-6" Elevation="0">
+                <MudCardContent Class="d-flex flex-column gap-4">
+                    <MudText Typo="Typo.h3">معاينة</MudText>
+                    @if (!_loading && _error is null)
+                    {
+                        <MudImage Src="@_form.CompanyLogoPath" Alt="شعار الشركة"
+                                  Height="72" Class="rounded-lg" Elevation="0" />
+                        <MudText Typo="Typo.h6">@_form.CompanyName</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@_form.Description</MudText>
+                        @if (!string.IsNullOrWhiteSpace(_form.TaxiLicenseNotation))
+                        {
+                            <MudChip T="string" Color="Color.Primary">@_form.TaxiLicenseNotation</MudChip>
+                        }
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private bool _loading = true;
+    private bool _saving;
+    private string? _error;
+    private Guid _settingId;
+    private bool _exists;
+
+    private CreateSettingModel _form = new("", "", "", "");
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        var result = await SettingService.GetSettingAsync();
+
+        if (result.Success && result.Data is not null)
+        {
+            _exists = true;
+            _settingId = result.Data.Id;
+            _form = new CreateSettingModel(
+                result.Data.CompanyName,
+                result.Data.Description,
+                result.Data.CompanyLogoPath,
+                result.Data.TaxiLicenseNotation);
+        }
+        else
+        {
+            // لا توجد إعدادات بعد — نموذج إنشاء جديد
+            _exists = false;
+            _form = new CreateSettingModel("", "", "", "");
+        }
+
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_form.CompanyName))
+        {
+            _error = "اسم الشركة مطلوب.";
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        Result<bool> result = _exists
+            ? await SettingService.UpdateSettingAsync(
+                new UpdateSettingModel(_settingId, _form.CompanyName, _form.Description,
+                    _form.CompanyLogoPath, _form.TaxiLicenseNotation))
+            : await SettingService.CreateSettingAsync(_form);
+
+        _saving = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add("تم حفظ الإعدادات بنجاح", Severity.Success);
+            await LoadAsync();
+        }
+        else
+        {
+            _error = string.IsNullOrWhiteSpace(result.Message) ? "تعذر حفظ الإعدادات." : result.Message;
+        }
+    }
+}

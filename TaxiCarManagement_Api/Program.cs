@@ -6,11 +6,13 @@ using TaxiCarManagement_Api.Features.Settings;
 using TaxiCarManagement_Api.Features.TaxiCars;
 using TaxiCarManagement_Api.Features.TaxiLicenses;
 using TaxiCarManagement_Api.Infrastructure;
+using TaxiCarManagement_Api.Services;
 using TaxiCarManagement_Api.ValidationServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<TransferTaxiCarOwnershipService>();
 builder.Services.AddValidationServices();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -56,12 +58,11 @@ GetAllTaxiLicenses.MapEndpoint(app);
 CancelTaxiLicense.MapEndpoint(app);
 CreateTaxiLicense.MapEndpoint(app);
 HandOverTaxiLicense.MapEndpoint(app);
-// TaxiCarOwnerTransfer.MapEndpoint(app);
-// GetDriverTaxiCars.MapEndpoint(app);
-// GetTaxiCarDrivers.MapEndpoint(app);
-// AssignNewDriver.MapEndpoint(app);
+TaxiCarOwnerTransfer.MapEndpoint(app);
+GetTaxiCarDrivers.MapEndpoint(app);
+UpdateTaxiCar.MapEndpoint(app);
 GetSetting.MapEndpoint(app);
-// CreateSetting.MapEndpoint(app);
+CreateSetting.MapEndpoint(app);
 UpdateSetting.MapEndpoint(app);
 
 app.Run();

@@ -14,4 +14,12 @@
     }
 
     public record AssignDriverModel(DateTime UpdateTime);
+
+    // PUT /taxi-car-owner-transfer
+    public class TransferTaxiCarOwnerModel
+    {
+        public Guid TaxiCarId { get; set; }
+        public Guid CurrentOwnerId { get; set; }
+        public Guid NewOwnerId { get; set; }
+    }
 }

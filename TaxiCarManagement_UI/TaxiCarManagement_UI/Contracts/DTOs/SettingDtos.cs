@@ -1,7 +1,8 @@
 namespace TaxiCarManagement_UI.Contracts.DTOs
 {
-    /// <summary>GET /settings لا يعيد Id، لذا نحتفظ به في الصفحة من آخر قراءة/تحديث</summary>
+    /// <summary>يطابق GetSetting.Response في الـ API (يتضمن Id اللازم للتحديث)</summary>
     public record SettingDto(
+        Guid Id,
         string CompanyName,
         string Description,
         string CompanyLogoPath,
