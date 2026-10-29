@@ -8,7 +8,7 @@ namespace TaxiCarManagement_Api.Features.Receipts
 {
     public static class GetDriverReceipts
     {
-        public record Request(string Search, int PageNo = 1, int RowsPerPage = 1);
+        public record Request(string Search, int PageNo = 1, int RowsPerPage = 30);
         public record Response(IReadOnlyList<ReceiptDto> Receipts, int PageCount);
         public record ReceiptDto(Guid Id, string DriverName, string Description, decimal Amount);
 

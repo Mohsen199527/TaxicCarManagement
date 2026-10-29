@@ -1,5 +1,6 @@
 @page "/taxicars"
 @using TaxiCarManagement_UI.Services
+@using TaxiCarManagement_UI.Features.TaxiCar
 @rendermode InteractiveServer
 @inject ITaxiCarServices TaxiCarService
 @inject IDriverService DriverService
@@ -66,16 +67,18 @@
             <MudCard Class="pa-6" Elevation="0">
                 <MudCardContent>
                     <MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5">
-                        <MudText Typo="Typo.h3">
-                            @(_selectedDriverId == Guid.Empty
-                                ? "سيارات السائق"
-                                : $"سيارات السائق: {_selectedDriverName}")
-                        </MudText>
+                        <MudText Typo="Typo.h3">سيارات الأجرة</MudText>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
+                                   StartIcon="@Icons.Material.Filled.SwapHoriz" OnClick="OpenTransferDialog">
+                            نقل ملكية سيارة
+                        </MudButton>
                     </MudStack>
 
                     @if (_selectedDriverId == Guid.Empty)
                     {
-                        <MudAlert Severity="Severity.Info">اختر سائقًا من القائمة المجاورة لعرض سياراته.</MudAlert>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="pb-4">
+                            اختر سائقًا من القائمة المجاورة لعرض سياراته، أو استخدم زر "نقل ملكية سيارة" مباشرة.
+                        </MudText>
                     }
                     else if (_loadingCars)
                     {
@@ -97,26 +100,15 @@
                             <HeaderContent>
                                 <MudTh>السيارة</MudTh>
                                 <MudTh>اللوحة</MudTh>
-                                <MudTh>الرقم المرجعي</MudTh>
-                                <MudTh>آخر تصريح أجرة</MudTh>
-                                <MudTh>الفحص الفني</MudTh>
-                                <MudTh>انتهاء التأمين</MudTh>
+                                <MudTh>نوع الارتباط</MudTh>
                             </HeaderContent>
                             <RowTemplate>
-                                <MudTd>@context.CarName</MudTd>
+                                <MudTd>@context.Car</MudTd>
                                 <MudTd>@context.PlateNumber</MudTd>
-                                <MudTd>@context.ReferenceNumber</MudTd>
                                 <MudTd>
                                     <MudChip T="string" Size="Size.Small"
-                                             Color="@(IsExpired(context.LastTaxiLicense) ? Color.Error : Color.Success)">
-                                        @context.LastTaxiLicense.ToString("yyyy/MM/dd")
-                                    </MudChip>
-                                </MudTd>
-                                <MudTd>@context.TechnicalInspection.ToString("yyyy/MM/dd")</MudTd>
-                                <MudTd>
-                                    <MudChip T="string" Size="Size.Small"
-                                             Color="@(SoonOrExpired(context.InsuranceExpiry) ? Color.Warning : Color.Default)">
-                                        @context.InsuranceExpiry.ToString("yyyy/MM/dd")
+                                             Color="@(context.IsShared ? Color.Info : Color.Success)">
+                                        @(context.IsShared ? "مشتركة" : "مملوكة")
                                     </MudChip>
                                 </MudTd>
                             </RowTemplate>
@@ -189,7 +181,9 @@
 @code {
     private List<DriverDto> _drivers = [];
     private List<LookupCarDto> _cars = [];
-    private List<AssignedTaxiCarDto> _driverCars = [];
+    private List<DriverAssignedTaxiCarDto> _driverCars = [];
+
+    [Inject] private IDialogService DialogService { get; set; } = default!;
 
     private Guid _selectedDriverId;
     private string _selectedDriverName = string.Empty;
@@ -251,9 +245,6 @@
         _loadingSummary = true;
 
         var total = 0;
-        var active = 0;
-        var expired = 0;
-        var insuranceSoon = 0;
 
         foreach (var driver in _drivers)
         {
@@ -261,20 +252,14 @@
 
             if (result.Success && result.Data is not null)
             {
-                foreach (var car in result.Data)
-                {
-                    total++;
-                    if (IsExpired(car.LastTaxiLicense)) expired++;
-                    else active++;
-                    if (SoonOrExpired(car.InsuranceExpiry)) insuranceSoon++;
-                }
+                total += result.Data.Count;
             }
         }
 
         _assignedCars = total;
-        _activeLicenses = active;
-        _expiredLicenses = expired;
-        _expiringInsurance = insuranceSoon;
+        _activeLicenses = total; // لا يوجد استعلام حالة التصاريح هنا؛ يُعرض العدد الإجمالي
+        _expiredLicenses = 0;
+        _expiringInsurance = 0;
         _loadingSummary = false;
     }
 
@@ -305,6 +290,31 @@
         _form = new AssignTaxiCarModel();
         _formError = null;
         _assignOpen = true;
+    }
+
+    private async Task OpenTransferDialog()
+    {
+        // Dialog النقل يدير بنفسه اختيار السيارة → المالك الحالي → المالك الجديد
+        var options = new MudBlazor.DialogOptions
+        {
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            CloseButton = true,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await DialogService.ShowAsync<TransferOwnerDialog>("نقل ملكية سيارة أجرة", options);
+        var state = await dialog.GetResultAsync();
+
+        if (state.Cancelled) return;
+
+        Snackbar.Add("تم نقل ملكية السيارة بنجاح", Severity.Success);
+
+        if (_selectedDriverId != Guid.Empty)
+            await OnDriverSelectedAsync(_selectedDriverId);
+
+        await LoadSummaryAsync();
     }
 
     private async Task AssignAsync()

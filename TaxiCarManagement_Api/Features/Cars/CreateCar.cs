@@ -6,13 +6,14 @@ namespace TaxiCarManagement_Api.Features.Cars
 {
     public static class CreateCar
     {
-        public record Command(string Make, string Model, int Year, int EnginCapacity);
+        // أسماء مطابقة لـ UpdateCar (Company/ReleaseYear) حتى يعمل الربط التلقائي مع UI (CreateCarModel)
+        public record Command(string Company, string Model, int ReleaseYear, int EnginCapacity);
 
         public static async Task Handler(
             [FromBody] Command command,
             [FromServices] IUnitOfWork unitOfWork)
         {
-            var car = Car.Create(command.Make, command.Model, command.Year, command.EnginCapacity);
+            var car = Car.Create(command.Company, command.Model, command.ReleaseYear, command.EnginCapacity);
 
             await unitOfWork.GetRepository<Car>().AddAsync(car);
             await unitOfWork.CommitAsync();

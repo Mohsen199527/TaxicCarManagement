@@ -7,7 +7,7 @@ namespace TaxiCarManagement_Api.Features.Settings
 {
     public static class GetSetting
     {
-        public record Response(string CompanyName, string Description, string CompanyLogoPath, string TaxiLicenseNotation);
+        public record Response(Guid Id, string CompanyName, string Description, string CompanyLogoPath, string TaxiLicenseNotation);
         public static async Task<Result<Response>> Handler(IUnitOfWork unitOfWork)
         {
             try
@@ -15,6 +15,7 @@ namespace TaxiCarManagement_Api.Features.Settings
                 var settingRepository = unitOfWork.GetRepository<Setting>();
 
                 var setting = await settingRepository.GetAllAsync().Select(s => new Response(
+                    s.Id,
                     s.CompanyName,
                     s.Description,
                     s.CompanyLogoPath,

@@ -1,0 +1,142 @@
+@* ============================================================================
+    Create Receipt Dialog — Feature: Receipts
+    إنشاء إيصال دفع جديد ← POST /receipts (CreatePaidReceipt).
+    Usage:
+        <CreateReceiptDialog @ref="_createDialog" OnSaved="LoadReceiptsAsync" />
+        _createDialog.Open();
+   ============================================================================ *@
+@inject IDriverService DriverService
+@inject IReceiptServices ReceiptService
+@inject ISnackbar Snackbar
+
+<MudDialog @bind-Visible="Visible" Options="@_options">
+    <TitleContent>
+        <MudText Typo="Typo.h6">إيصال دفع جديد</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudSelect T="Guid" Label="اختر السائق" @bind-Value="_driverId" Variant="Variant.Outlined">
+                    @foreach (var driver in _drivers)
+                    {
+                        <MudSelectItem Value="@driver.Id">@driver.DriverName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudNumericField T="decimal" Label="المبلغ المدفوع" @bind-Value="_paid"
+                                 Min="0" Variant="Variant.Outlined" Format="N0" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField T="string" Label="الوصف (اختياري)" @bind-Value="_description"
+                              Variant="Variant.Outlined" />
+            </MudItem>
+
+            @if (_formError is not null)
+            {
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Error">@_formError</MudAlert>
+                </MudItem>
+            }
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Visible = false)">إلغاء</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync"
+                   Disabled="@(_saving || _driverId == Guid.Empty)">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+            حفظ الإيصال
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool Visible;
+    private bool _saving;
+    private string? _formError;
+
+    private List<DriverLookupDto> _drivers = [];
+    private Guid _driverId;
+    private decimal _paid;
+    private string _description = string.Empty;
+
+    private readonly MudBlazor.DialogOptions _options = new()
+    {
+        MaxWidth = MaxWidth.Small,
+        FullWidth = true,
+        CloseButton = true,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
+
+    public void Open()
+    {
+        _driverId = Guid.Empty;
+        _paid = 0;
+        _description = string.Empty;
+        _formError = null;
+        Visible = true;
+
+        _ = LoadDriversAsync();
+    }
+
+    private async Task LoadDriversAsync()
+    {
+        if (_drivers.Count > 0)
+            return;
+
+        var result = await DriverService.GetLookupDriversAsync(string.Empty);
+
+        if (result.Success && result.Data is not null)
+            _drivers = result.Data.ToList();
+    }
+
+    private async Task SaveAsync()
+    {
+        _formError = null;
+
+        if (_driverId == Guid.Empty)
+        {
+            _formError = "يجب اختيار السائق.";
+            return;
+        }
+
+        if (_paid <= 0)
+        {
+            _formError = "المبلغ المدفوع يجب أن يكون أكبر من صفر.";
+            return;
+        }
+
+        _saving = true;
+        StateHasChanged();
+
+        var model = new CreateReceiptModel
+        {
+            DriverId = _driverId,
+            Paid = _paid,
+            Description = string.IsNullOrWhiteSpace(_description) ? null : _description.Trim()
+        };
+
+        var result = await ReceiptService.CreatePaidReceiptAsync(model);
+
+        _saving = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add("تم إنشاء الإيصال بنجاح.", Severity.Success);
+            Visible = false;
+            await OnSaved.InvokeAsync();
+        }
+        else
+        {
+            _formError = result.Message;
+        }
+
+        StateHasChanged();
+    }
+}

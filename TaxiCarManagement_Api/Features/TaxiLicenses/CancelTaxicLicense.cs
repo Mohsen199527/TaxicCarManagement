@@ -28,7 +28,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapPut("/taxic-license/{taxicLicenseId}/cancel", Handler);
+            app.MapPut("/taxi-license/{taxiLicenseId}/cancel", Handler);
         }
     }
 }

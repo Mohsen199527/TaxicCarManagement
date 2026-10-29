@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
 using TaxiCarManagement_Api.Infrastructure;
@@ -11,7 +12,7 @@ namespace TaxiCarManagement_Api.Features.Settings
 
         public static async Task<Result<bool>> Handler(
             Command command,
-            IUnitOfWork unitOfWork)
+            [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {

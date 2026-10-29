@@ -15,6 +15,8 @@ builder.Services.AddScoped<IDriverService, DriverService>();
 builder.Services.AddScoped<ITaxiCarServices, TaxiCarServices>();
 builder.Services.AddScoped<ICarServices, CarServices>();
 builder.Services.AddScoped<IReceiptServices, ReceiptServices>();
+builder.Services.AddScoped<ITaxiLicenseServices, TaxiLicenseServices>();
+builder.Services.AddScoped<ISettingServices, SettingServices>();
 
 builder.Services.AddHttpClient("TaxiCarManagementApi", client =>
 {

@@ -1,4 +1,5 @@
 ﻿@inherits LayoutComponentBase
+@inject ISettingServices SettingService
 <MudRTLProvider RightToLeft>
     <MudThemeProvider Theme="_theme" IsDarkMode="false" />
     <MudPopoverProvider />
@@ -8,28 +9,49 @@
     <MudLayout>
         <MudAppBar Elevation="1" Fixed="false" Color="Color.Surface" Class="mb-5">
             <MudStack Row="true" AlignItems="AlignItems.Center" Style="width: 100%;">
-                <MudIconButton Icon="@Icons.Material.Filled.NotificationsNone" Color="Color.Inherit" />
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
+                               Edge="Edge.Start" Size="Size.Large" OnClick="@(() => _drawer.Open())" />
                 <MudAvatar Size="Size.Medium" Color="Color.Info">أ</MudAvatar>
-
-                <MudTextField T="string" Placeholder="بحث عن ..." Variant="Variant.Outlined" Adornment="Adornment.End"
-                              class="text" AdornmentIcon="@Icons.Material.Filled.Search" Margin="Margin.Dense" />
+                <MudText Typo="Typo.h6">@_companyName</MudText>
 
                 <MudSpacer />
 
-                <MudIconButton ButtonType="ButtonType.Button" Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit"
-                               Edge="Edge.Start" Size="Size.Large" />
+                <MudIconButton Icon="@Icons.Material.Filled.NotificationsNone" Color="Color.Inherit" />
             </MudStack>
         </MudAppBar>
 
-        <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge">
-            <MudMainContent Class="pa-3">
-                @Body
-            </MudMainContent>
-        </MudContainer>
+        <MudDrawer @ref="_drawer" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Mini"
+                  OpenMiniOnHover="true" Breakpoint="Breakpoint.Sm">
+            <NavMenu />
+        </MudDrawer>
+
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge">
+                <MudMainContent Class="pa-3">
+                    @Body
+                </MudMainContent>
+            </MudContainer>
+        </MudMainContent>
     </MudLayout>
 </MudRTLProvider>
 
 @code {
+    private MudDrawer? _drawer;
+    private string _companyName = "إدارة سيارات الأجرة";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var result = await SettingService.GetSettingAsync();
+            if (result.Success && result.Data is not null && !string.IsNullOrWhiteSpace(result.Data.CompanyName))
+            {
+                _companyName = result.Data.CompanyName;
+                StateHasChanged();
+            }
+        }
+    }
+
     private MudTheme _theme = new()
     {
         PaletteLight = new PaletteLight()

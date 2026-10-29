@@ -9,13 +9,13 @@ namespace TaxiCarManagement_UI.Services;
         Task<Result<GetAllReceiptsResponse>> GetAllReceiptsAsync(
             string Search,
             int PageNo = 1,
-            int RowsPerPage = 1);
+            int RowsPerPage = 30);
 
         Task<Result<GetDriverReceiptsResponse>> GetDriverReceiptsAsync(
             Guid driverId,
             string Search,
             int PageNo = 1,
-            int RowsPerPage = 1);
+            int RowsPerPage = 30);
 
         Task<Result<bool>> CreatePaidReceiptAsync(CreateReceiptModel model);
     }
@@ -39,7 +39,7 @@ namespace TaxiCarManagement_UI.Services;
             }
         }
 
-        public async Task<Result<GetAllReceiptsResponse>> GetAllReceiptsAsync(string search, int pageNo = 1, int rowsPerPage = 1)
+        public async Task<Result<GetAllReceiptsResponse>> GetAllReceiptsAsync(string search, int pageNo = 1, int rowsPerPage = 30)
         {
             try
             {
@@ -54,7 +54,7 @@ namespace TaxiCarManagement_UI.Services;
             }
         }
 
-        public async Task<Result<GetDriverReceiptsResponse>> GetDriverReceiptsAsync(Guid driverId, string search, int pageNo = 1, int rowsPerPage = 1)
+        public async Task<Result<GetDriverReceiptsResponse>> GetDriverReceiptsAsync(Guid driverId, string search, int pageNo = 1, int rowsPerPage = 30)
         {
             try
             {

@@ -14,11 +14,12 @@ namespace TaxiCarManagement_Api.Features.Cars
             int? Year,
             int? EnginCapacity,
             int PageNo = 1,
-            int RowsPerPage = 1);
+            int RowsPerPage = 30);
 
         public record Response(IReadOnlyList<CarDto> Cars, int PageCount);
 
         public record CarDto(
+            Guid Id,
             string Brand,
             string Model,
             int Year,
@@ -44,8 +45,9 @@ namespace TaxiCarManagement_Api.Features.Cars
                 .Skip(skip)
                 .Take(request.RowsPerPage)
                 .Select(car => new CarDto(
-                    car.Company,
-                    car.Model,
+                    car.Id,
+                    $"{car.Company}",
+                    $"{car.Model}",
                     car.ReleaseYear,
                     car.EnginCapacity))
                 .ToListAsync();

@@ -1,0 +1,109 @@
+@* ============================================================================
+    CarFormDialog — نموذج إضافة/تعديل موديل سيارة (يُفتح من صفحة /cars)
+    Open(null) => إضافة | Open(CarDto) => تعديل
+    ============================================================================ *@
+@inject ICarServices CarService
+@inject ISnackbar Snackbar
+
+<MudDialog @bind-Visible="_visible" Options="_dialogOptions">
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.@(_isEdit ? "Edit" : "Add")" Class="ml-2" />
+            @(_isEdit ? "تعديل موديل" : "إضافة موديل جديد")
+        </MudText>
+    </TitleContent>
+    <ChildContent>
+        <MudForm @ref="_form" Model="_model">
+            <MudTextField T="string" Label="الماركة (الشركة)" @bind-Value="_model.Company"
+                          Required="true" RequiredError="الماركة مطلوبة" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField T="string" Label="الموديل" @bind-Value="_model.Model"
+                          Required="true" RequiredError="الموديل مطلوب" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudNumericField T="int" Label="سنة الصنع" @bind-Value="_model.ReleaseYear"
+                             Min="1950" Max="@DateTime.Now.Year" Required="true" RequiredError="سنة الصنع مطلوبة"
+                             Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudNumericField T="int" Label="سعة المحرك (سي سي)" @bind-Value="_model.EnginCapacity"
+                             Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </MudForm>
+    </ChildContent>
+    <Actions>
+        <MudSpacer />
+        <MudButton OnClick="() => _visible = false">إلغاء</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="@(_saving)" OnClick="SaveAsync">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ml-2" />
+            }
+            حفظ
+        </MudButton>
+    </Actions>
+</MudDialog>
+
+@code {
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private bool _visible;
+    private bool _saving;
+    private bool _isEdit;
+    private Guid _id;
+    private MudForm _form = default!;
+
+    private readonly DialogOptions _dialogOptions = new()
+    {
+        MaxWidth = MaxWidth.ExtraSmall,
+        FullWidth = true,
+        CloseButton = true,
+        BackdropClick = false,
+    };
+
+    private CreateCarModel _model = new(string.Empty, string.Empty, DateTime.Now.Year, 0);
+
+    /// <summary>فتح النموذج: null للإضافة، أو CarDto للتعديل</summary>
+    public void Open(CarDto? car)
+    {
+        if (car is null)
+        {
+            _isEdit = false;
+            _id = Guid.Empty;
+            _model = new CreateCarModel(string.Empty, string.Empty, DateTime.Now.Year, 0);
+        }
+        else
+        {
+            _isEdit = true;
+            _id = car.Id;
+            // نفس ترتيب الحقول وأسماء السجل — تحويل مباشر آمن
+            _model = new CreateCarModel(car.Brand, car.Model, car.Year, car.EnginCapacity);
+        }
+
+        _visible = true;
+        StateHasChanged();
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _saving = true;
+        StateHasChanged();
+
+        var result = _isEdit
+            ? await CarService.UpdateCarAsync(new UpdateCarModel(_id, _model.Company, _model.Model, _model.ReleaseYear, _model.EnginCapacity))
+            : await CarService.CreateCarAsync(_model);
+
+        _saving = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add(_isEdit ? "تم تحديث الموديل بنجاح" : "تمت إضافة الموديل بنجاح", Severity.Success);
+            _visible = false;
+            await OnSaved.InvokeAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Message ?? "حدث خطأ أثناء الحفظ", Severity.Error);
+        }
+
+        StateHasChanged();
+    }
+}

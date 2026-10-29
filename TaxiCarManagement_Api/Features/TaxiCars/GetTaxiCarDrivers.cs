@@ -10,7 +10,7 @@ namespace TaxiCarManagement_Api.Features.TaxiCars
     {
         public record Response(Guid Id, string FullName, string RelationShip);
 
-        public static async Task<Result<IReadOnlyList<Response>>> Handler([FromRoute] Guid taxiCarId, [FromServices] IUnitOfWork unitOfWork)
+        public static async Task<Result<IReadOnlyList<Response>>> Handler([FromQuery] Guid taxiCarId, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
