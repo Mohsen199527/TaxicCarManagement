@@ -3,16 +3,16 @@
     public class TaxiLicense
         : AggregateRoot
     {
-        public Guid DriverId { get; set; }
-        public Guid TaxiCarId { get; set; }
-        public DateTime ExpiredAt { get; set; }
-        public decimal Paid { get; set; }
-        public decimal Total { get; set; }
-        public LicenseState LicenseState { get; set; }
-        public HandOverState HandOverState { get; set; }
+        public Guid DriverId { get; private set; }
+        public Guid TaxiCarId { get; private set; }
+        public DateTime ExpiredAt { get; private set; }
+        public decimal Paid { get; private set; }
+        public decimal Total { get; private set; }
+        public LicenseState LicenseState { get; private set; }
+        public HandOverState HandOverState { get; private set; }
 
-        public Driver? Driver { get; set; }
-        public TaxiCar? TaxiCar { get; set; }
+        public Driver? Driver { get; private set; }
+        public TaxiCar? TaxiCar { get; private set; }
 
         public static TaxiLicense Create(
             Guid driverId,

@@ -12,9 +12,23 @@ namespace TaxiCarManagement_Api.Features.Receipts
         {
             try
             {
-                var receipt = Receipt.Create(command.DriverId, command.Paid, command.Description);
-                // add condition where if paid value was by negative make refound else payment 
-                var transaction = Transaction.Create(command.DriverId, 0, command.Paid, TransactionTypes.Payment);
+                if (await unitOfWork.GetRepository<Driver>()
+                    .IsExist(d => d.Id == command.DriverId) == false)
+                    return Result<bool>.FailureResult("سائق غير موجود");
+
+                if (command.Paid <= 0)
+                    return Result<bool>.FailureResult("القيمة الدفع غير منطقية");
+
+                var receipt = Receipt.Create(
+                    command.DriverId,
+                    command.Paid,
+                    command.Description);
+
+                var transaction = Transaction.Create(
+                    command.DriverId,
+                    0,
+                    command.Paid,
+                    TransactionTypes.Payment);
 
                 await unitOfWork.GetRepository<Receipt>().AddAsync(receipt);
                 await unitOfWork.GetRepository<Transaction>().AddAsync(transaction);

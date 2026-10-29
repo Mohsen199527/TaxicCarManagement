@@ -39,7 +39,7 @@ namespace TaxiCarManagement_Api.Features.TaxiCars
             }
             catch (Exception ex)
             {
-                return Result<bool>.SuccessResult(true, ex.Message);
+                return Result<bool>.FailureResult(ex.Message);
             }
 
         }

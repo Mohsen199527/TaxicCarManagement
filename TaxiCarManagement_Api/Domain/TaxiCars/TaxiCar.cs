@@ -42,6 +42,8 @@ public class TaxiCar : AggregateRoot
 
         return new TaxiCar
         {
+            Id = Guid.NewGuid(),
+            CreateDate = DateTime.UtcNow,
             OwnerId = ownerId,
             CarId = carId,
             ReferenceNumber = referenceNumber.Trim(),

@@ -22,7 +22,7 @@ public static class RejectDriver
                 return Result<bool>.FailureResult("السائق غير موجود");
 
 
-            driver.Reject(Guid.NewGuid(), DateTime.Now);
+            driver.Reject(Guid.NewGuid(), DateTime.UtcNow);
 
             await unitOfWork.CommitAsync();
 

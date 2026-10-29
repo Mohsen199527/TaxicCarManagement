@@ -48,8 +48,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
                 command.TechnicalInspection,
                 command.InsuranceExpireDate);
 
-            taxiCar.CreateDate = DateTime.UtcNow;
-
             await taxiCarRepository.AddAsync(taxiCar);
 
             driver.AddTaxiCar(taxiCar.Id);

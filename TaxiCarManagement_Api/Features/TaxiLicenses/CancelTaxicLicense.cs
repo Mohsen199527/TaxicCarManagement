@@ -7,7 +7,7 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
 {
     public static class CancelTaxiLicense
     {
-        public async static Task<Result<bool>> Handler([FromQuery] Guid taxiLicenseId, [FromServices] IUnitOfWork unitOfWork)
+        public async static Task<Result<bool>> Handler([FromRoute] Guid taxiLicenseId, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {

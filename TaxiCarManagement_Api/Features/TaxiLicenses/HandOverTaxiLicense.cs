@@ -7,8 +7,6 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses;
 
 public static class HandOverTaxiLicense
 {
-    public record CancelTaxiLicenseCommand(Guid TaxiCarLicenseId);
-
     public async static Task<Result<bool>> Handler(
         [FromRoute] Guid taxiLicenseId,
         [FromServices] IUnitOfWork unitOfWork)
@@ -18,7 +16,7 @@ public static class HandOverTaxiLicense
             var taxiLicense = await unitOfWork.GetRepository<TaxiLicense>().GetByIdAsync(taxiLicenseId)
                 ?? throw new Exception("التصريح غير موجود");
 
-            taxiLicense.CancelTaxiLicense();
+            taxiLicense.HandOverTaxiLicense();
 
             await unitOfWork.CommitAsync();
 
@@ -32,6 +30,6 @@ public static class HandOverTaxiLicense
 
     public static void MapEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPut("/taxi-license/{taxicLicenseId}/hand-over", Handler);
+        app.MapPut("/taxi-license/{taxiLicenseId}/hand-over", Handler);
     }
 }

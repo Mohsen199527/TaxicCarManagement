@@ -8,23 +8,22 @@ namespace TaxiCarManagement_Api.Features.TaxiCars
 {
     public static class GetTaxiCarDrivers
     {
-        public record Request(Guid TaxiCarId);
         public record Response(Guid Id, string FullName, string RelationShip);
 
-        public static async Task<Result<IReadOnlyList<Response>>> Handler([AsParameters] Request request, [FromServices] IUnitOfWork unitOfWork)
+        public static async Task<Result<IReadOnlyList<Response>>> Handler([FromRoute] Guid taxiCarId, [FromServices] IUnitOfWork unitOfWork)
         {
             try
             {
-                if (await unitOfWork.GetRepository<TaxiCar>().IsExist(t => t.Id == request.TaxiCarId) is false)
+                if (await unitOfWork.GetRepository<TaxiCar>().IsExist(t => t.Id == taxiCarId) is false)
                     return Result<IReadOnlyList<Response>>.FailureResult("لا وجود لسيارة");
 
                 var drivers = await unitOfWork.GetRepository<Driver>()
-                    .FindAsync(d => d.OwnerTaxiCarIds.Contains(request.TaxiCarId)
-                    || d.SharedTaxiCarIds.Contains(request.TaxiCarId))
+                    .FindAsync(d => d.OwnerTaxiCarIds.Contains(taxiCarId)
+                    || d.SharedTaxiCarIds.Contains(taxiCarId))
                     .Select(d => new Response(
                         d.Id,
                         d.PersonalInfo!.FullName,
-                        d.OwnerTaxiCarIds.Contains(request.TaxiCarId) ? "مالك" : "مشترك"))
+                        d.OwnerTaxiCarIds.Contains(taxiCarId) ? "مالك" : "مشترك"))
                     .ToListAsync();
 
                 return Result<IReadOnlyList<Response>>.SuccessResult(drivers);
