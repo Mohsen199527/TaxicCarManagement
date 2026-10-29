@@ -31,6 +31,13 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                 if (await driverRepository.IsExist(t => t.Id == command.DriverId) is false)
                     return Result<bool>.FailureResult("السائق غير موجودة");
 
+                // منع التصريح المزدوج: لا يجوز وجود تصريح نشط لنفس السائق على نفس السيارة
+                if (await taxiLicenseRepository.IsExist(t =>
+                        t.DriverId == command.DriverId &&
+                        t.TaxiCarId == command.TaxiCarId &&
+                        t.LicenseState == LicenseState.Activate))
+                    return Result<bool>.FailureResult("يوجد تصريح نشط مسبقاً لهذا السائق على هذه السيارة");
+
                 var taxiLicense = TaxiLicense.Create(
                     command.DriverId,
                     command.TaxiCarId,
