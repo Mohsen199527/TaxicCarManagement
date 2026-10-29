@@ -18,6 +18,7 @@ public interface IDriverService
     Task<Result<bool>> ApproveDriverAsync(Guid driverId);
     Task<Result<bool>> RejectDriverAsync(Guid driverId);
     Task<Result<GetAllDriversResponse>> GetAllDrivers(string keyword, int pageNo = 1, int rowsPerPage = 10);
+    Task<Result<IReadOnlyList<DriverLookupDto>>> GetLookupDriversAsync(string? search);
     Task<Result<DriverDetailDto>> GetDriverByIdAsync(Guid driverId);
     Task<Result<DriverBalanceDto>> GetDriverBalanceAsync(Guid driverId);
     Task<Result<bool>> AssignTaxiCarAsync(AssignTaxiCarModel model);
@@ -118,6 +119,21 @@ public class DriverService(IHttpClientFactory httpClientFactory)
         catch (Exception ex)
         {
             return Result<GetAllDriversResponse>.FailureResult(ex.Message);
+        }
+    }
+
+    public async Task<Result<IReadOnlyList<DriverLookupDto>>> GetLookupDriversAsync(string? search)
+    {
+        try
+        {
+            var res = await _httpClient.GetFromJsonAsync<Result<IReadOnlyList<DriverLookupDto>>>(
+                $"/get-lookup-drivers?search={Uri.EscapeDataString(search ?? string.Empty)}");
+
+            return res ?? throw new Exception("No response from server");
+        }
+        catch (Exception ex)
+        {
+            return Result<IReadOnlyList<DriverLookupDto>>.FailureResult(ex.Message);
         }
     }
 

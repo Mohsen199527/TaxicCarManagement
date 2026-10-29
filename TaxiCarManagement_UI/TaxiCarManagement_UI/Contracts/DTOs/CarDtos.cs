@@ -4,7 +4,9 @@
 
     public record GetAllCarsResponse(IReadOnlyList<CarDto> Cars, int PageCount);
 
+    /// <summary>يطابق GetAllCars.CarDto في الـ API (يتضمن Id اللازم للتعديل)</summary>
     public record CarDto(
+        Guid Id,
         string Brand,
         string Model,
         int Year,
