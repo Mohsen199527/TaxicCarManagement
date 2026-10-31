@@ -27,6 +27,6 @@
     public class RenewTaxiCarDocumentModel
     {
         public Guid TaxiCarId { get; set; }
-        public DateTime NewExpireDate { get; set; }
+        public DateOnly NewExpireDate { get; set; }   // يطابق Command(TaxiCarId, DateOnly NewExpireDate) في الـ API
     }
 }

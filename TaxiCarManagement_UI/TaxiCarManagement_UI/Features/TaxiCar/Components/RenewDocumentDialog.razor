@@ -87,7 +87,7 @@
         var ok = await RenewFunc(new RenewTaxiCarDocumentModel
         {
             TaxiCarId = Car.TaxiCarId,
-            NewExpireDate = _newExpireDate.Value
+            NewExpireDate = DateOnly.FromDateTime(_newExpireDate.Value)
         });
 
         _saving = false;
