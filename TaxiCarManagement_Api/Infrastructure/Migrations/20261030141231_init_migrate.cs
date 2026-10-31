@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace TaxiCarManagement_Api.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class update_driver_entity : Migration
+    public partial class init_migrate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,12 +16,12 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Brand = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Company = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Model = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Year = table.Column<int>(type: "int", nullable: false),
+                    ReleaseYear = table.Column<int>(type: "int", nullable: false),
                     EnginCapacity = table.Column<int>(type: "int", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -33,34 +33,36 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    SureName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    MotherName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    POB = table.Column<DateOnly>(type: "date", nullable: false),
-                    DOB = table.Column<DateOnly>(type: "date", nullable: false),
-                    Nationality = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    MaritalStatus = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    CurrentJob = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    DriverImagePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    Locality = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    NearestLandMark = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    IdentityNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    LicenseNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    LicenseExpireDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    PassportNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PassportExpireDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    PlaceOfIssue = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    RegistrationNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    NationalNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    RelativePhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    SureName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    MotherName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    POB = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DOB = table.Column<DateOnly>(type: "date", nullable: true),
+                    Nationality = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    MaritalStatus = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    CurrentJob = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    DriverImagePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Locality = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    NearestLandMark = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    IdentityNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    LicenseNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    LicenseExpireDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    PassportNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    PassportExpireDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    PlaceOfIssue = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    RegistrationNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    NationalNo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
+                    RelativePhoneNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     DriverState = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     IsApproved = table.Column<bool>(type: "bit", nullable: false),
-                    ApprovedBy = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TaxiCarIds = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReviewBy = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ReviewAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    OwnerTaxiCarIds = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    SharedTaxiCarIds = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -75,18 +77,13 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     CarId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ReferenceNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     SerialNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    EngineNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     VIN = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     PlateNumber = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    LastTaxiLicenseDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    TechnicalInspection = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    InsuranceExpireDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TechnicalInspection = table.Column<DateOnly>(type: "Date", nullable: false),
+                    InsuranceExpireDate = table.Column<DateOnly>(type: "Date", nullable: false),
                     OwnerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    OldOwners = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TaxiLicenseIds = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DriverIds = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -108,7 +105,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -131,7 +128,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     Creditor = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     TransactionType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -157,7 +154,7 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     LicenseState = table.Column<int>(type: "int", nullable: false),
                     HandOverState = table.Column<int>(type: "int", nullable: false),
                     CreateDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    UpdateDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {

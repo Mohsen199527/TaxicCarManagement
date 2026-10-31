@@ -1,5 +1,18 @@
-namespace TaxiCarManagement_UI.Contracts.Models
+namespace TaxiCarManagement_UI.Contracts.Models;
+
+public class CreateSettingModel
 {
-    public record CreateSettingModel(string CompanyName, string Description, string CompanyLogoPath, string TaxiLicenseNotation);
-    public record UpdateSettingModel(Guid Id, string CompanyName, string Description, string CompanyLogoPath, string TaxiLicenseNotation);
+    public string CompanyName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string CompanyLogoPath { get; set; } = string.Empty;
+    public string TaxiLicenseNotation { get; set; } = string.Empty;
+}
+
+public class UpdateSettingModel
+{
+    public Guid Id { get; set; }
+    public string CompanyName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string CompanyLogoPath { get; set; } = string.Empty;
+    public string TaxiLicenseNotation { get; set; } = string.Empty;
 }

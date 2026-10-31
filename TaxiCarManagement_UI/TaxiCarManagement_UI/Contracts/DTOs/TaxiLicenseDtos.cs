@@ -20,7 +20,11 @@ namespace TaxiCarManagement_UI.Contracts.DTOs
     public record TaxiLicenseResponse(IReadOnlyList<TaxiLicenseDto> Licenses, int PageCount);
 
     /// <summary>سجل سيارة السائق المرتبطة — يقابل GetDriverAssignedTaxiCars.Response في الـ API</summary>
-    public record DriverAssignedTaxiCarDto(Guid TaxiCarId, string PlateNumber, string Car, bool IsShared);
+    // public record DriverAssignedTaxiCarDto(
+    //     Guid TaxiCarId,
+    //      string PlateNumber,
+    //       string Car,
+    //        bool IsShared);
 
     public enum LicenseState
     {

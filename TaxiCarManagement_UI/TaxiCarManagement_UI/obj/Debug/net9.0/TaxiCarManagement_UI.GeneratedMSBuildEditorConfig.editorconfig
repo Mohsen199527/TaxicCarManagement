@@ -53,6 +53,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9MYXlvdXRzL01haW5MYXlvdXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Components/Layouts/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50cy9MYXlvdXRzL05hdk1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Cars/Car.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvQ2Fycy9DYXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Cars/CarFormDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvQ2Fycy9DYXJGb3JtRGlhbG9nLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Dashboard/Dashboard.razor]
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRGFzaGJvYXJkL0Rhc2hib2FyZC5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
@@ -77,8 +89,32 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvRXJyb3JzL0Vycm9yLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Receipts/CreateReceiptDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvUmVjZWlwdHMvQ3JlYXRlUmVjZWlwdERpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Receipts/Receipt.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvUmVjZWlwdHMvUmVjZWlwdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/Settings/Setting.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvU2V0dGluZ3MvU2V0dGluZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/TaxiCar/TaxiCar.razor]
 build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvVGF4aUNhci9UYXhpQ2FyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/TaxiCar/TransferOwnerDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvVGF4aUNhci9UcmFuc2Zlck93bmVyRGlhbG9nLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/TaxiLicense/IssueTaxiLicenseDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvVGF4aUxpY2Vuc2UvSXNzdWVUYXhpTGljZW5zZURpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Features/TaxiLicense/License.razor]
+build_metadata.AdditionalFiles.TargetPath = RmVhdHVyZXMvVGF4aUxpY2Vuc2UvTGljZW5zZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI/Routes.razor]

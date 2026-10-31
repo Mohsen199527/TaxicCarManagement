@@ -16,7 +16,7 @@
                        Descreption="تصاريح نشطة" Rate="حالة: Activate" />
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
-            <CountTile Icon="@Icons.Material.Filled.TruckTransfer" Count="@_licenses.Count(l => l.LicenseState == LicenseState.Activate && l.HandOverState == HandOverState.NotHandOver).ToString("N0")"
+            <CountTile Icon="@Icons.Material.Filled.DeliveryDining" Count="@_licenses.Count(l => l.LicenseState == LicenseState.Activate && l.HandOverState == HandOverState.NotHandOver).ToString("N0")"
                        Descreption="بانتظار التسليم" Rate="نشط / لم يُسلَّم" />
         </MudItem>
         <MudItem xs="12" sm="6" md="3">
@@ -31,7 +31,7 @@
                     <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-5" Wrap="Wrap.Wrap">
                         <MudText Typo="Typo.h3">جميع تصاريح الأجرة</MudText>
                         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
-                            <MudTextField T="string" Placeholder="بحث باسم السائق أو اللوحة"
+                            <MudTextField T="String" Placeholder="بحث باسم السائق أو اللوحة"
                                           Value="@_search" ValueChanged="OnSearchChangedAsync"
                                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                                           Immediate="false" Clearable="true" Style="max-width:280px;" />
@@ -112,7 +112,7 @@
                                     <MudStack Row="true" Spacing="1">
                                         @if (context.LicenseState == LicenseState.Activate && context.HandOverState == HandOverState.NotHandOver)
                                         {
-                                            <MudIconButton Icon="@Icons.Material.Filled.TruckTransfer" Size="Size.Small"
+                                            <MudIconButton Icon="@Icons.Material.Filled.Transform" Size="Size.Small"
                                                            Title="تسليم السيارة"
                                                            OnClick="@(() => HandOverLicense(context))" />
                                         }

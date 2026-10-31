@@ -1,7 +1,7 @@
 @page "/cars"
 @rendermode InteractiveServer
 @inject ICarServices CarService
-@inject ISnackbar Snackbar
+@inject IDialogService DialogService
 
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
     <MudGrid Spacing="4">
@@ -51,7 +51,7 @@
                     else
                     {
                         <MudTable Items="@_cars" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" Loading="_busy"
-                                  LoadingProgressColor="Color.Primary">
+                                  LoadingProgressColor="@Color.Primary">
                             <HeaderContent>
                                 <MudTh>الماركة</MudTh>
                                 <MudTh>الموديل</MudTh>
@@ -86,7 +86,7 @@
     </MudGrid>
 </MudContainer>
 
-<CarFormDialog @ref="_formDialog" OnSaved="LoadCarsAsync" />
+<CarFormDialog OnSaved="LoadCarsAsync" />
 
 @code {
     private List<CarDto> _cars = [];
@@ -98,8 +98,6 @@
     private int _pageNo = 1;
     private int _pageCount = 1;
     private const int RowsPerPage = 30;
-
-    private CarFormDialog? _formDialog;
 
     protected override async Task OnInitializedAsync()
         => await LoadCarsAsync();
@@ -154,5 +152,5 @@
     }
 
     private void OpenFormDialog(CarDto? car)
-        => _formDialog?.Open(car);
+        => DialogService.ShowAsync<CarFormDialog>();
 }

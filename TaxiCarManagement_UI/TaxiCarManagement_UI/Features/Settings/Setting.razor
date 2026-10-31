@@ -29,31 +29,26 @@
                     {
                         <MudGrid Spacing="3">
                             <MudItem xs="12" md="6">
-                                <MudTextField T="string" Label="اسم الشركة" @bind-Value="_form.CompanyName"
-                                              Variant="Variant.Outlined" Required="true"
-                                              RequiredError="اسم الشركة مطلوب" />
+                                <MudTextField T="String" Label="اسم الشركة" @bind-Value="_form.CompanyName"
+                                              Variant="Variant.Outlined" Required="true" RequiredError="اسم الشركة مطلوب" />
                             </MudItem>
                             <MudItem xs="12" md="6">
-                                <MudTextField T="string" Label="رمز/تسمية تصريح الأجرة"
-                                              @bind-Value="_form.TaxiLicenseNotation"
+                                <MudTextField T="String" Label="رمز/تسمية تصريح الأجرة"
+                                              @bind-Value="_form.TaxiLicenseNotation" Variant="Variant.Outlined" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField T="String" Label="مسار شعار الشركة" @bind-Value="_form.CompanyLogoPath"
                                               Variant="Variant.Outlined" />
                             </MudItem>
                             <MudItem xs="12">
-                                <MudTextField T="string" Label="مسار شعار الشركة"
-                                              @bind-Value="_form.CompanyLogoPath"
-                                              Variant="Variant.Outlined" />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudTextField T="string" Label="وصف الشركة" Lines="3"
-                                              @bind-Value="_form.Description"
+                                <MudTextField T="String" Label="وصف الشركة" Lines="3" @bind-Value="_form.Description"
                                               Variant="Variant.Outlined" />
                             </MudItem>
                         </MudGrid>
 
                         <div class="d-flex justify-end mt-4">
                             <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                                       StartIcon="@Icons.Material.Filled.Save"
-                                       OnClick="SaveAsync" Disabled="_saving">
+                                       StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_saving">
                                 @if (_saving)
                                 {
                                     <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
@@ -72,13 +67,13 @@
                     <MudText Typo="Typo.h3">معاينة</MudText>
                     @if (!_loading && _error is null)
                     {
-                        <MudImage Src="@_form.CompanyLogoPath" Alt="شعار الشركة"
-                                  Height="72" Class="rounded-lg" Elevation="0" />
+                        <MudImage Src="@_form.CompanyLogoPath" Alt="شعار الشركة" Height="72" Class="rounded-lg"
+                                  Elevation="0" />
                         <MudText Typo="Typo.h6">@_form.CompanyName</MudText>
                         <MudText Typo="Typo.body2" Color="Color.Secondary">@_form.Description</MudText>
                         @if (!string.IsNullOrWhiteSpace(_form.TaxiLicenseNotation))
                         {
-                            <MudChip T="string" Color="Color.Primary">@_form.TaxiLicenseNotation</MudChip>
+                            <MudChip T="String" Color="Color.Primary">@_form.TaxiLicenseNotation</MudChip>
                         }
                     }
                 </MudCardContent>
@@ -94,7 +89,7 @@
     private Guid _settingId;
     private bool _exists;
 
-    private CreateSettingModel _form = new("", "", "", "");
+    private CreateSettingModel _form = new CreateSettingModel();
 
     protected override async Task OnInitializedAsync() => await LoadAsync();
 
@@ -109,17 +104,19 @@
         {
             _exists = true;
             _settingId = result.Data.Id;
-            _form = new CreateSettingModel(
-                result.Data.CompanyName,
-                result.Data.Description,
-                result.Data.CompanyLogoPath,
-                result.Data.TaxiLicenseNotation);
+            _form = new CreateSettingModel
+            {
+                CompanyLogoPath = result.Data.CompanyLogoPath,
+                CompanyName = result.Data.CompanyName,
+                Description = result.Data.Description,
+                TaxiLicenseNotation = result.Data.TaxiLicenseNotation
+            };
         }
         else
         {
             // لا توجد إعدادات بعد — نموذج إنشاء جديد
             _exists = false;
-            _form = new CreateSettingModel("", "", "", "");
+            _form = new CreateSettingModel();
         }
 
         _loading = false;
@@ -138,8 +135,14 @@
 
         Result<bool> result = _exists
             ? await SettingService.UpdateSettingAsync(
-                new UpdateSettingModel(_settingId, _form.CompanyName, _form.Description,
-                    _form.CompanyLogoPath, _form.TaxiLicenseNotation))
+                new UpdateSettingModel
+                {
+                    Id = _settingId,
+                    CompanyLogoPath = _form.CompanyLogoPath,
+                    Description = _form.Description,
+                    CompanyName = _form.CompanyName,
+                    TaxiLicenseNotation = _form.TaxiLicenseNotation
+                })
             : await SettingService.CreateSettingAsync(_form);
 
         _saving = false;

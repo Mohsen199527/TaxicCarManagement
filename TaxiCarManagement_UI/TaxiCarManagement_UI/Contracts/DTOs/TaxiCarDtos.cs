@@ -1,6 +1,6 @@
 ﻿namespace TaxiCarManagement_UI.Contracts.DTOs
 {
-    // GET /driver/{driverId}/assigned-taxicars (includes owned + shared cars)
+    // // GET /driver/{driverId}/assigned-taxicars (includes owned + shared cars)
     public record DriverAssignedTaxiCarDto(
         Guid TaxiCarId,
         string PlateNumber,

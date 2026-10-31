@@ -18,8 +18,8 @@
             @* 1) اختيار السائق *@
             <MudItem xs="12" md="6">
                 <MudSelect T="Guid" Label="اختر السائق" @bind-Value="_driverId"
-                           ValueChanged="OnDriverChangedAsync" Variant="Variant.Outlined"
-                           AnchorName="anchor-driver">
+                           @bind-Value:after="OnDriverChangedAsync"
+                           Variant="Variant.Outlined" AnchorName="anchor-driver">
                     @foreach (var driver in _drivers)
                     {
                         <MudSelectItem Value="@driver.Id">@driver.DriverName</MudSelectItem>
@@ -31,12 +31,12 @@
             <MudItem xs="12" md="6">
                 @if (_loadingCars)
                 {
-                    <MudTextField Label="السيارة المرتبطة" ReadOnly="true" Placeholder="جارٍ التحميل..."
-                                  Adornment="Adornment.End">
-                        <AdornmentContent>
-                            <MudProgressCircular Size="Size.Small" Indeterminate="true" />
-                        </AdornmentContent>
-                    </MudTextField>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudTextField T="string" Label="السيارة المرتبطة" ReadOnly="true" Placeholder="جارٍ التحميل..."
+                                      Class="flex-grow-1" />
+
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                    </MudStack>
                 }
                 else if (_assignedCars.Count == 0 && _driverId != Guid.Empty)
                 {
@@ -46,8 +46,8 @@
                 }
                 else
                 {
-                    <MudSelect T="Guid" Label="السيارة المرتبطة" @bind-Value="_taxiCarId"
-                               Variant="Variant.Outlined" Disabled="@(_assignedCars.Count == 0)">
+                    <MudSelect T="Guid" Label="السيارة المرتبطة" @bind-Value="_taxiCarId" Variant="Variant.Outlined"
+                               Disabled="@(_assignedCars.Count == 0)">
                         @foreach (var car in _assignedCars)
                         {
                             <MudSelectItem Value="@car.TaxiCarId">
@@ -60,18 +60,17 @@
 
             @* 3) المبالغ *@
             <MudItem xs="12" md="6">
-                <MudNumericField T="decimal" Label="قيمة التصريح" @bind-Value="_feeTotal"
-                                 Min="0" Variant="Variant.Outlined" Format="N0" />
+                <MudNumericField T="decimal" Label="قيمة التصريح" @bind-Value="_feeTotal" Min="0"
+                                 Variant="Variant.Outlined" Format="N0" />
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="decimal" Label="القيمة المدفوعة من السائق" @bind-Value="_paid"
-                                 Min="0" Variant="Variant.Outlined" Format="N0" />
+                <MudNumericField T="decimal" Label="القيمة المدفوعة من السائق" @bind-Value="_paid" Min="0"
+                                 Variant="Variant.Outlined" Format="N0" />
             </MudItem>
 
             @* 4) تاريخ الانتهاء + ملاحظة *@
             <MudItem xs="12" md="6">
-                <MudDatePicker Label="تاريخ انتهاء التصريح" @bind-Date="_expireAt"
-                               Variant="Variant.Outlined" />
+                <MudDatePicker Label="تاريخ انتهاء التصريح" @bind-Date="_expireAt" Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="6">
                 <MudTextField T="string" Label="ملاحظة (اختياري)" @bind-Value="_description"
@@ -153,9 +152,10 @@
             _drivers = result.Data.ToList();
     }
 
-    private async Task OnDriverChangedAsync(Guid driverId)
+    private async Task OnDriverChangedAsync()
     {
-        _driverId = driverId;
+        
+        @* _driverId = driverId; *@
         _taxiCarId = Guid.Empty;
         _assignedCars = [];
         _formError = null;

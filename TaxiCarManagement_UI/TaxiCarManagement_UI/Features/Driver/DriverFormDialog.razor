@@ -24,19 +24,19 @@
                 <MudTabPanel Text="المعلومات الشخصية">
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="الاسم" @bind-Text="_model.FullName"
+                            <MudTextField T="String" Label="الاسم" @bind-Text="_model.FullName"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل الاسم فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="اللقب" @bind-Text="_model.SureName"
+                            <MudTextField T="String" Label="اللقب" @bind-Text="_model.SureName"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل اللقب فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="اسم الوالدة" @bind-Text="_model.MotherName"
+                            <MudTextField T="String" Label="اسم الوالدة" @bind-Text="_model.MotherName"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل اسم الوالدة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="مكان الولادة" @bind-Text="_model.PlaceOfBirth"
+                            <MudTextField T="String" Label="مكان الولادة" @bind-Text="_model.PlaceOfBirth"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل مكان الولادة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
@@ -45,7 +45,7 @@
                                            RequiredError="حقل تاريخ الميلاد فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="الجنسية" @bind-Text="_model.Nationality"
+                            <MudTextField T="String" Label="الجنسية" @bind-Text="_model.Nationality"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل الجنسية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
@@ -58,11 +58,11 @@
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="الوظيفة الحالية" @bind-Text="_model.CurrentJob"
+                            <MudTextField T="String" Label="الوظيفة الحالية" @bind-Text="_model.CurrentJob"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل الوظيفة الحالية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="مسار صورة السائق (اختياري)"
+                            <MudTextField T="String" Label="مسار صورة السائق (اختياري)"
                                           @bind-Text="_model.DriverImagePath" Variant="Variant.Outlined"
                                           Placeholder="images/default.png" />
                         </MudItem>
@@ -72,15 +72,15 @@
                 <MudTabPanel Text="العنوان">
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="العنوان" @bind-Text="_model.Address"
+                            <MudTextField T="String" Label="العنوان" @bind-Text="_model.Address"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل العنوان فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="المحلة/المنطقة" @bind-Text="_model.Locality"
+                            <MudTextField T="String" Label="المحلة/المنطقة" @bind-Text="_model.Locality"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل المحلة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="أقرب نقطة دالة" @bind-Text="_model.NearestLandMark"
+                            <MudTextField T="String" Label="أقرب نقطة دالة" @bind-Text="_model.NearestLandMark"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل أقرب نقطة دالة فارغ" />
                         </MudItem>
                     </MudGrid>
@@ -89,19 +89,19 @@
                 <MudTabPanel Text="الوثائق الرسمية">
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="رقم الهوية" @bind-Text="_model.IdentityNumber"
+                            <MudTextField T="String" Label="رقم الهوية" @bind-Text="_model.IdentityNumber"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الهوية فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="الرقم الوطني" @bind-Text="_model.NationalNo"
+                            <MudTextField T="String" Label="الرقم الوطني" @bind-Text="_model.NationalNo"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل الرقم الوطني فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="رقم التسجيل" @bind-Text="_model.RegistrationNo"
+                            <MudTextField T="String" Label="رقم التسجيل" @bind-Text="_model.RegistrationNo"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم التسجيل فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="رقم رخصة القيادة" @bind-Text="_model.LicenseNumber"
+                            <MudTextField T="String" Label="رقم رخصة القيادة" @bind-Text="_model.LicenseNumber"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الرخصة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
@@ -111,7 +111,7 @@
                                            RequiredError="حقل انتهاء الرخصة فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="رقم الجواز" @bind-Text="_model.PassportNo"
+                            <MudTextField T="String" Label="رقم الجواز" @bind-Text="_model.PassportNo"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل رقم الجواز فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
@@ -121,7 +121,7 @@
                                            Variant="Variant.Outlined" Required="true" RequiredError="حقل انتهاء الجواز فارغ" />
                         </MudItem>
                         <MudItem xs="12" md="4">
-                            <MudTextField T="string" Label="مكان الإصدار" @bind-Text="_model.PlaceOfIssue"
+                            <MudTextField T="String" Label="مكان الإصدار" @bind-Text="_model.PlaceOfIssue"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل مكان الإصدار فارغ" />
                         </MudItem>
                     </MudGrid>
@@ -130,14 +130,14 @@
                 <MudTabPanel Text="التواصل">
                     <MudGrid Spacing="3">
                         <MudItem xs="12" md="6">
-                            <MudTextField T="string" Label="رقم الهاتف" @bind-Text="_model.PhoneNumber"
+                            <MudTextField T="String" Label="رقم الهاتف" @bind-Text="_model.PhoneNumber"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل الهاتف فارغ" Validation="@((string value) =>
                                           Regex.IsMatch(value ?? "", @"^[0-9+\- ]{7,15}$")
                                           ? null
                                           : "رقم هاتف غير صالح")" />
                         </MudItem>
                         <MudItem xs="12" md="6">
-                            <MudTextField T="string" Label="هاتف أحد الأقارب" @bind-Text="_model.RelativePhoneNumber"
+                            <MudTextField T="String" Label="هاتف أحد الأقارب" @bind-Text="_model.RelativePhoneNumber"
                                           Variant="Variant.Outlined" Required="true" RequiredError="حقل هاتف قريب فارغ"
                                           Validation="@((string value) =>
                                           Regex.IsMatch(value ?? "", @"^[0-9+\- ]{7,15}$")

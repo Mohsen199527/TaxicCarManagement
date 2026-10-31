@@ -106,7 +106,7 @@
                                 <MudTd>@context.Car</MudTd>
                                 <MudTd>@context.PlateNumber</MudTd>
                                 <MudTd>
-                                    <MudChip T="string" Size="Size.Small"
+                                    <MudChip T="String" Size="Size.Small"
                                              Color="@(context.IsShared ? Color.Info : Color.Success)">
                                         @(context.IsShared ? "مشتركة" : "مملوكة")
                                     </MudChip>
@@ -129,28 +129,28 @@
     <DialogContent>
         <MudGrid Spacing="3">
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="الرقم المرجعي" @bind-Value="_form.ReferenceNumber"
+                <MudTextField T="String" Label="الرقم المرجعي" @bind-Value="_form.ReferenceNumber"
                               Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="الرقم التسلسلي (شاسيه)" @bind-Value="_form.SerialNumber"
+                <MudTextField T="String" Label="الرقم التسلسلي (شاسيه)" @bind-Value="_form.SerialNumber"
                               Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="رقم اللوحة" @bind-Value="_form.PlateNumber"
+                <MudTextField T="String" Label="رقم اللوحة" @bind-Value="_form.PlateNumber"
                               Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="رقم المحرك" @bind-Value="_form.EngineNumber"
+                <MudTextField T="String" Label="رقم المحرك" @bind-Value="_form.EngineNumber"
                               Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="VIN" @bind-Value="_form.VIN" Variant="Variant.Outlined" />
+                <MudTextField T="String" Label="VIN" @bind-Value="_form.VIN" Variant="Variant.Outlined" />
             </MudItem>
-            <MudItem xs="12" md="4">
+            @* <MudItem xs="12" md="4">
                 <MudDatePicker Label="تاريخ آخر تصريح أجرة" @bind-Date="_form.LastTaxiLicenseDate"
                                Variant="Variant.Outlined" />
-            </MudItem>
+            </MudItem> *@
             <MudItem xs="12" md="4">
                 <MudDatePicker Label="تاريخ الفحص الفني" @bind-Date="_form.TechnicalInspection"
                                Variant="Variant.Outlined" />
@@ -305,9 +305,9 @@
         };
 
         var dialog = await DialogService.ShowAsync<TransferOwnerDialog>("نقل ملكية سيارة أجرة", options);
-        var state = await dialog.GetResultAsync();
+        var state = await dialog.Result;
 
-        if (state.Cancelled) return;
+        if (state?.Canceled ?? false) return;
 
         Snackbar.Add("تم نقل ملكية السيارة بنجاح", Severity.Success);
 
