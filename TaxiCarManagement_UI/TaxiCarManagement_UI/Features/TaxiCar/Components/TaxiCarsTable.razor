@@ -1,0 +1,75 @@
+@using TaxiCarManagement_UI.Features.TaxiCar
+@using TaxiCarManagement_UI.Features.TaxiCar.Components
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+@* جدول سيارات النقل — عرض فقط: يستقبل قائمة مفلترة ويرسل إجراء القائمة *@
+
+@if (Loading)
+{
+    <div class="d-flex justify-center pa-10">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    </div>
+}
+else if (Cars.Count == 0)
+{
+    <MudText>@(EmptyMessage ?? "لا توجد سيارات نقل مطابقة.")</MudText>
+}
+else
+{
+    <MudTable Items="@Cars" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm" Dense="true">
+        <HeaderContent>
+            <MudTh>السيارة</MudTh>
+            <MudTh>اللوحة</MudTh>
+            <MudTh>المالك</MudTh>
+            <MudTh>الفحص الفني</MudTh>
+            <MudTh>التأمين</MudTh>
+            <MudTh>إجراءات</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="السيارة">
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.body2">@context.CarName</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@context.ReleaseYear</MudText>
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="اللوحة">@context.PlateNumber</MudTd>
+            <MudTd DataLabel="المالك">
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.body2">@context.OwnerName</MudText>
+                    @if (context.SharedWith.Count > 0)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            مشتركة مع (@context.SharedWith.Count)
+                        </MudText>
+                    }
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="الفحص الفني">
+                <MudStack Spacing="1" Direction="Direction.Row" AlignItems="AlignItems.Center" Wrap="Wrap.NoWrap">
+                    <MudText Typo="Typo.caption">@context.TechnicalInspection.ToString("yyyy-MM-dd")</MudText>
+                    <TaxiCarStatusChip IsExpired="@context.IsTechnicalInspectionExpired"
+                                       IsExpiringSoon="@context.IsTechnicalInspectionExpiringSoon" />
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="التأمين">
+                <MudStack Spacing="1" Direction="Direction.Row" AlignItems="AlignItems.Center" Wrap="Wrap.NoWrap">
+                    <MudText Typo="Typo.caption">@context.InsuranceExpireDate.ToString("yyyy-MM-dd")</MudText>
+                    <TaxiCarStatusChip IsExpired="@context.IsInsuranceExpired"
+                                       IsExpiringSoon="@context.IsInsuranceExpiringSoon" />
+                </MudStack>
+            </MudTd>
+            <MudTd DataLabel="إجراءات">
+                <CascadingValue Value="@context" Name="TaxiCarRow">
+                    <TaxiCarRowMenu RowActionClicked="@RowActionClicked" />
+                </CascadingValue>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<TaxiCarFullDto> Cars { get; set; } = [];
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? EmptyMessage { get; set; }
+    [Parameter] public EventCallback<TaxiCarRowAction, TaxiCarFullDto> RowActionClicked { get; set; }
+}

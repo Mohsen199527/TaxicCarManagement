@@ -1,0 +1,21 @@
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@StateColor">
+    @StateText
+</MudChip>
+
+@code {
+    [Parameter, EditorRequired] public bool IsExpired { get; set; }
+    [Parameter, EditorRequired] public bool IsExpiringSoon { get; set; }
+    [Parameter] public string ExpiredText { get; set; } = "منتهي";
+    [Parameter] public string ExpiringText { get; set; } = "قارب الانتهاء";
+    [Parameter] public string ValidText { get; set; } = "سارٍ";
+
+    private Color StateColor => IsExpired ? Color.Error
+                             : IsExpiringSoon ? Color.Warning
+                             : Color.Success;
+
+    private string StateText => IsExpired ? ExpiredText
+                             : IsExpiringSoon ? ExpiringText
+                             : ValidText;
+}

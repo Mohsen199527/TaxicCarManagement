@@ -112,6 +112,12 @@
 @code {
     [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
 
+    /// <summary>
+    /// عند فتح الحوار من قائمة إجراءات الصف تُمرَّر السيارة هنا،
+    /// فيُتخطى "اختيار السيارة" وتبدأ العملية من عرض المالك الحالي.
+    /// </summary>
+    [Parameter] public TaxiCarFullDto? PreselectedCar { get; set; }
+
     private enum TransferStep { ChooseCar, ShowCurrentOwner, ChooseNewOwner }
 
     private TransferStep _step = TransferStep.ChooseCar;
@@ -138,6 +144,17 @@
 
         if (driversResult.Success && driversResult.Data is not null)
             _drivers = driversResult.Data.Drivers.ToList();
+
+        // بدء العملية من الصف: السيارة معروفة مسبقًا — نتخطى المرحلة 1
+        if (PreselectedCar is { } car)
+        {
+            _allTaxiCars = [new TaxiCarListItemDto(car.TaxiCarId, car.CarName, car.PlateNumber)];
+            _loadingCars = false;
+            _taxiCarId = car.TaxiCarId;
+            _step = TransferStep.ShowCurrentOwner;
+            await OnTaxiCarChangedAsync(car.TaxiCarId);
+            return;
+        }
 
         await LoadAllTaxiCarsAsync();
     }

@@ -1,0 +1,95 @@
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+@* نافذة أرشيف سيارة النقل — تعرض سجل السائقين والتصاريح *@
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">أرشيف السيارة @(Archive?.PlateNumber)</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (Loading)
+        {
+            <div class="d-flex justify-center pa-10">
+                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+            </div>
+        }
+        else if (Error is not null)
+        {
+            <MudAlert Severity="Severity.Error">@Error</MudAlert>
+        }
+        else if (Archive is not null)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="pb-3">
+                @Archive.CarName — أسندت في @Archive.AssignedAt.ToString("yyyy-MM-dd")
+            </MudText>
+
+            <MudText Typo="Typo.subtitle1" Class="pb-2">السائقون المرتبطون</MudText>
+            @if (Archive.Drivers.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="pb-4">لا يوجد سائقون مرتبطون.</MudText>
+            }
+            else
+            {
+                <MudTable Items="@Archive.Drivers" Elevation="0" Dense="true" Class="pb-4">
+                    <HeaderContent>
+                        <MudTh>الاسم</MudTh>
+                        <MudTh>الصلة</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.FullName</MudTd>
+                        <MudTd>
+                            <MudChip T="string" Size="Size.Small"
+                                     Color="@(context.RelationShip == "مالك" ? Color.Success : Color.Info)">
+                                @context.RelationShip
+                            </MudChip>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+
+            <MudText Typo="Typo.subtitle1" Class="pb-2">تصاريح الأجرة</MudText>
+            @if (Archive.Licenses.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">لا توجد تصاريح مسجلة لهذه السيارة.</MudText>
+            }
+            else
+            {
+                <MudTable Items="@Archive.Licenses" Elevation="0" Dense="true">
+                    <HeaderContent>
+                        <MudTh>السائق</MudTh>
+                        <MudTh>إصدار</MudTh>
+                        <MudTh>انتهاء</MudTh>
+                        <MudTh>المدفوع / الإجمالي</MudTh>
+                        <MudTh>الحالة</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.DriverName</MudTd>
+                        <MudTd>@context.IssuedAt.ToString("yyyy-MM-dd")</MudTd>
+                        <MudTd>@context.ExpiredAt.ToString("yyyy-MM-dd")</MudTd>
+                        <MudTd>@($"{context.Paid:N0} / {context.Total:N0}")</MudTd>
+                        <MudTd>
+                            <MudChip T="string" Size="Size.Small"
+                                     Color="@(context.State == "Activate" ? Color.Success : Color.Default)">
+                                @context.State
+                            </MudChip>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">إغلاق</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    /// <summary>يُحمَّل من المكوّن الأب عبر ITaxiCarServices.GetTaxiCarArchiveAsync</summary>
+    [Parameter] public TaxiCarArchiveDto? Archive { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Error { get; set; }
+
+    private void Cancel() => MudDialog.Cancel();
+}

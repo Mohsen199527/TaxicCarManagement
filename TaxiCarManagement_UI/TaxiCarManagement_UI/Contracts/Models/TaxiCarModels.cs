@@ -22,4 +22,11 @@
         public Guid CurrentOwnerId { get; set; }
         public Guid NewOwnerId { get; set; }
     }
+
+    // POST /renew-taxicar-technical-inspection & POST /renew-taxicar-insurance
+    public class RenewTaxiCarDocumentModel
+    {
+        public Guid TaxiCarId { get; set; }
+        public DateOnly NewExpireDate { get; set; }   // يطابق Command(TaxiCarId, DateOnly NewExpireDate) في الـ API
+    }
 }
