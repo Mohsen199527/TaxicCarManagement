@@ -1,0 +1,100 @@
+@using TaxiCarManagement_UI.Contracts.DTOs
+@using TaxiCarManagement_UI.Contracts.Models
+
+@* نافذة تجديد وثيقة سيارة النقل (فحص فني أو تأمين) — تسمى الخدمة من المكوّن الأب *@
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Title</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                السيارة: @Car.CarName — @Car.PlateNumber
+            </MudText>
+
+            <MudTextField T="string" Label="المالك الحالي" Value="@Car.OwnerName"
+                          Variant="Variant.Outlined" ReadOnly="true" />
+
+            <MudTextField T="string" Label=@CurrentDateLabel Value="@CurrentValue"
+                          Variant="Variant.Outlined" ReadOnly="true" />
+
+            <MudDatePicker Label="تاريخ الانتهاء الجديد" @bind-Date="_newExpireDate"
+                           Variant="Variant.Outlined" MinDate="DateTime.Today" />
+        </MudStack>
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">إلغاء</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                   OnClick="ConfirmAsync" Disabled="_saving">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+            تأكيد التجديد
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    /// <summary>سيارة الصف التي يُجدَّد مستندُها</summary>
+    [Parameter, EditorRequired] public TaxiCarFullDto Car { get; set; } = default!;
+
+    /// <summary>"inspection" | "insurance"</summary>
+    [Parameter, EditorRequired] public string DocumentType { get; set; } = "inspection";
+
+    /// <summary>يرسل الطلب إلى الخدمة ويعيد نجاح العملية من عدمه</summary>
+    [Parameter] public Func<RenewTaxiCarDocumentModel, Task<bool>>? RenewFunc { get; set; }
+
+    private DateTime? _newExpireDate;
+    private bool _saving;
+    private string? _error;
+
+    private bool IsInsurance => DocumentType == "insurance";
+
+    private string Title => IsInsurance ? "تجديد التأمين" : "تجديد الفحص الفني";
+
+    private string CurrentDateLabel => IsInsurance ? "تاريخ الانتهاء الحالي" : "تاريخ الفحص الحالي";
+
+    private string CurrentValue =>
+        (IsInsurance ? Car.InsuranceExpireDate : Car.TechnicalInspection).ToString("yyyy-MM-dd");
+
+    private async Task ConfirmAsync()
+    {
+        _error = null;
+
+        if (_newExpireDate is null)
+        {
+            _error = "يرجى اختيار تاريخ الانتهاء الجديد.";
+            return;
+        }
+
+        if (RenewFunc is null)
+        {
+            _error = "لم يتم توفير دالة التجديد.";
+            return;
+        }
+
+        _saving = true;
+
+        var ok = await RenewFunc(new RenewTaxiCarDocumentModel
+        {
+            TaxiCarId = Car.TaxiCarId,
+            NewExpireDate = _newExpireDate.Value
+        });
+
+        _saving = false;
+
+        if (ok) MudDialog.Close(DialogResult.Ok(true));
+        else _error = "تعذر إتمام التجديد، حاول مرة أخرى.";
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

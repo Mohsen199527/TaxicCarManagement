@@ -1,0 +1,36 @@
+@using TaxiCarManagement_UI.Features.TaxiCar
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+<MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small"
+          AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft"
+          PopoverClass="mud-popover-bordered">
+    <MudMenuItem Icon="@Icons.Material.Filled.Visibility"
+                 OnClick="@(() => RowActionClicked.InvokeAsync(TaxiCarRowAction.Details, Car))">
+        عرض التفاصيل
+    </MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.Archive"
+                 OnClick="@(() => RowActionClicked.InvokeAsync(TaxiCarRowAction.Archive, Car))">
+        عرض الأرشيف
+    </MudMenuItem>
+    <MudDivider Class="my-1" />
+    <MudMenuItem Icon="@Icons.Material.Filled.Build"
+                 OnClick="@(() => RowActionClicked.InvokeAsync(TaxiCarRowAction.RenewInspection, Car))">
+        تجديد الفحص الفني
+    </MudMenuItem>
+    <MudMenuItem Icon="@Icons.Material.Filled.Shield"
+                 OnClick="@(() => RowActionClicked.InvokeAsync(TaxiCarRowAction.RenewInsurance, Car))">
+        تجديد التأمين
+    </MudMenuItem>
+    <MudDivider Class="my-1" />
+    <MudMenuItem Icon="@Icons.Material.Filled.SwapHoriz"
+                 OnClick="@(() => RowActionClicked.InvokeAsync(TaxiCarRowAction.TransferOwnership, Car))">
+        نقل الملكية
+    </MudMenuItem>
+</MudMenu>
+
+@code {
+    /// <summary>سيارة الصف — يمرَّر عبر CascadingValue من جدول السيارات</summary>
+    [CascadingParameter, EditorRequired] private TaxiCarFullDto Car { get; set; } = default!;
+
+    [Parameter] public EventCallback<TaxiCarRowAction, TaxiCarFullDto> RowActionClicked { get; set; }
+}

@@ -1,0 +1,165 @@
+@page "/taxicars"
+@using TaxiCarManagement_UI.Services
+@using TaxiCarManagement_UI.Features.TaxiCar
+@using TaxiCarManagement_UI.Features.TaxiCar.Components
+@rendermode InteractiveServer
+@inject ITaxiCarServices TaxiCarService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+@*
+    منسّق صفحة سيارات النقل فقط: تحميل البيانات، الفلترة، وتوجيه إجراءات الصف إلى الحوارات.
+    كل قسم بصري في مكوّن صغير مستقل داخل Features/TaxiCar/Components.
+*@
+
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
+    <MudCard Class="pa-6" Elevation="0">
+        <MudCardContent>
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-2">
+                <MudText Typo="Typo.h3">سيارات النقل</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadCarsAsync"
+                           Disabled="_loading">
+                    تحديث
+                </MudButton>
+            </MudStack>
+
+            <TaxiCarsFilters Filter="_filter" Cars="_allCars" Changed="OnFilterChanged" />
+
+            @if (_error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Class="mb-4">
+                    @_error
+                    <MudButton Size="Size.Small" OnClick="LoadCarsAsync">إعادة المحاولة</MudButton>
+                </MudAlert>
+            }
+
+            <TaxiCarsTable Cars="_filteredCars" Loading="_loading" RowActionClicked="OnRowActionAsync" />
+
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pt-3">
+                @_filteredCars.Count من _allCars.Count سيارة
+            </MudText>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private readonly TaxiCarFilter _filter = new();
+
+    private IReadOnlyList<TaxiCarFullDto> _allCars = [];
+    private IReadOnlyList<TaxiCarFullDto> _filteredCars = [];
+
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync() => await LoadCarsAsync();
+
+    private async Task LoadCarsAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        var result = await TaxiCarService.GetAllTaxiCarsAsync();
+
+        if (result.Success && result.Data is not null)
+        {
+            _allCars = result.Data;
+            _filteredCars = _filter.Apply(_allCars);
+        }
+        else
+        {
+            _error = result.Message;
+        }
+
+        _loading = false;
+    }
+
+    private void OnFilterChanged() => _filteredCars = _filter.Apply(_allCars);
+
+    // ---- توجيه إجراءات قائمة الصف ----
+    private Task OnRowActionAsync(TaxiCarRowAction action, TaxiCarFullDto car) => action switch
+    {
+        TaxiCarRowAction.Details => ShowDetailsAsync(car),
+        TaxiCarRowAction.Archive => ShowArchiveAsync(car),
+        TaxiCarRowAction.RenewInspection => ShowRenewDialogAsync(car, "inspection"),
+        TaxiCarRowAction.RenewInsurance => ShowRenewDialogAsync(car, "insurance"),
+        TaxiCarRowAction.TransferOwnership => ShowTransferDialogAsync(car),
+        _ => Task.CompletedTask
+    };
+
+    private async Task ShowDetailsAsync(TaxiCarFullDto car)
+    {
+        var parameters = new DialogParameters { { nameof(TaxiCarDetailsDialog.Car), car } };
+
+        await DialogService.ShowAsync<TaxiCarDetailsDialog>("تفاصيل سيارة النقل",
+            parameters, DefaultOptions());
+    }
+
+    private async Task ShowArchiveAsync(TaxiCarFullDto car)
+    {
+        // الأرشيف يُحمَّل قبل فتح الحوار حتى يبقى المكوّن عرضًا فقط
+        var result = await TaxiCarService.GetTaxiCarArchiveAsync(car.TaxiCarId);
+
+        var parameters = new DialogParameters
+        {
+            { nameof(TaxiCarArchiveDialog.Archive), result.Data },
+            { nameof(TaxiCarArchiveDialog.Error), result.Success ? null : result.Message },
+        };
+
+        await DialogService.ShowAsync<TaxiCarArchiveDialog>($"أرشيف: {car.PlateNumber}",
+            parameters, DefaultOptions(MaxWidth.Large));
+    }
+
+    private async Task ShowRenewDialogAsync(TaxiCarFullDto car, string documentType)
+    {
+        Func<RenewTaxiCarDocumentModel, Task<bool>> renewFunc = documentType == "insurance"
+            ? async m => (await TaxiCarService.RenewInsuranceAsync(m)).Success
+            : async m => (await TaxiCarService.RenewTechnicalInspectionAsync(m)).Success;
+
+        var parameters = new DialogParameters
+        {
+            { nameof(RenewDocumentDialog.Car), car },
+            { nameof(RenewDocumentDialog.DocumentType), documentType },
+            { nameof(RenewDocumentDialog.RenewFunc), renewFunc },
+        };
+
+        var title = documentType == "insurance" ? "تجديد التأمين" : "تجديد الفحص الفني";
+        var dialog = await DialogService.ShowAsync<RenewDocumentDialog>(title,
+            parameters, DefaultOptions(MaxWidth.Small));
+
+        var state = await dialog.Result;
+
+        if (state?.Canceled ?? false) return;
+
+        Snackbar.Add($"تم {title} للسيارة {car.PlateNumber} بنجاح", Severity.Success);
+        await LoadCarsAsync();
+    }
+
+    private async Task ShowTransferDialogAsync(TaxiCarFullDto car)
+    {
+        // العملية تبدأ بعد اختيار السيارة (الصف الحالي): عرض المالك الحالي ← اختيار السائق الجديد
+        var parameters = new DialogParameters
+        {
+            { nameof(TransferOwnerDialog.PreselectedCar), car },
+        };
+
+        var dialog = await DialogService.ShowAsync<TransferOwnerDialog>("نقل ملكية سيارة أجرة",
+            parameters, DefaultOptions(MaxWidth.Small));
+
+        var state = await dialog.Result;
+
+        if (state?.Canceled ?? false) return;
+
+        Snackbar.Add("تم نقل ملكية السيارة بنجاح", Severity.Success);
+        await LoadCarsAsync();
+    }
+
+    private static MudBlazor.DialogOptions DefaultOptions(MaxWidth maxWidth = MaxWidth.Medium) => new()
+    {
+        MaxWidth = maxWidth,
+        FullWidth = true,
+        CloseButton = true,
+        CloseOnEscapeKey = true,
+        Position = DialogPosition.Center
+    };
+}

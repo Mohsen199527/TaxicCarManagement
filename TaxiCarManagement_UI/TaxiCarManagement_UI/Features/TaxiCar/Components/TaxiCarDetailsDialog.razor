@@ -1,0 +1,56 @@
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+@* نافذة تفاصيل سيارة النقل — عرض فقط *@
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">تفاصيل سيارة النقل</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Spacing="3">
+            @foreach (var (label, value) in Rows)
+            {
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string" Label="@label" Value="@value"
+                                  Variant="Variant.Outlined" ReadOnly="true" Margin="Margin.Dense" />
+                </MudItem>
+            }
+        </MudGrid>
+
+        @if (Car.SharedWith.Count > 0)
+        {
+            <MudStack Row="true" Wrap="Wrap.Wrap" Class="pt-3" Spacing="1">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">مشتركة مع:</MudText>
+                @foreach (var name in Car.SharedWith)
+                {
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info">@name</MudChip>
+                }
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">إغلاق</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter, EditorRequired] public TaxiCarFullDto Car { get; set; } = default!;
+
+    private IReadOnlyList<(string Label, string Value)> Rows =>
+    [
+        ("السيارة", Car.CarName),
+        ("سنة الصنع", Car.ReleaseYear.ToString()),
+        ("رقم اللوحة", Car.PlateNumber),
+        ("الرقم المرجعي", Car.ReferenceNumber),
+        ("الرقم التسلسلي", Car.SerialNumber),
+        ("VIN", Car.VIN),
+        ("المالك الحالي", Car.OwnerName),
+        ("تاريخ الإسناد", Car.AssignedAt.ToString("yyyy-MM-dd")),
+        ("الفحص الفني", $"{Car.TechnicalInspection:yyyy-MM-dd} — {(Car.IsTechnicalInspectionExpired ? "منتهي" : "سارٍ")}"),
+        ("التأمين", $"{Car.InsuranceExpireDate:yyyy-MM-dd} — {(Car.IsInsuranceExpired ? "منتهي" : "سارٍ")}"),
+    ];
+
+    private void Cancel() => MudDialog.Cancel();
+}

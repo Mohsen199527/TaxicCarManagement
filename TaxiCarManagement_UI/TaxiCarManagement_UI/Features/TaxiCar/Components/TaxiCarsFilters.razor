@@ -1,0 +1,94 @@
+@using TaxiCarManagement_UI.Features.TaxiCar
+@using TaxiCarManagement_UI.Contracts.DTOs
+
+@* شريط فلترة صفحة سيارات النقل — يعمل مباشرة على كائن TaxiCarFilter *@
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap" Class="pb-4">
+
+    <MudTextField T="string" Label="بحث" Placeholder="اللوحة، السيارة، المالك، VIN..."
+                  Value="@_filter.Search" ValueChanged="OnSearchChanged"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                  Immediate="true" Clearable="true" Style="min-width:260px;" />
+
+    <MudSelect T="string" Label="الفحص الفني" Value="@_filter.InspectionState"
+               ValueChanged="@(v => OnStateChanged(v, isInspection: true))"
+               Margin="Margin.Dense" Style="min-width:160px;">
+        <MudSelectItem Value="@("all")">الكل</MudSelectItem>
+        <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
+        <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
+        <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
+    </MudSelect>
+
+    <MudSelect T="string" Label="التأمين" Value="@_filter.InsuranceState"
+               ValueChanged="@(v => OnStateChanged(v, isInspection: false))"
+               Margin="Margin.Dense" Style="min-width:160px;">
+        <MudSelectItem Value="@("all")">الكل</MudSelectItem>
+        <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
+        <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
+        <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
+    </MudSelect>
+
+    <MudSelect T="Guid?" Label="المالك" Value="@_filter.OwnerId"
+               ValueChanged="OnOwnerChanged" Margin="Margin.Dense" Style="min-width:200px;">
+        <MudSelectItem Value="@((Guid?)null)">جميع الملاك</MudSelectItem>
+        @foreach (var owner in _owners)
+        {
+            <MudSelectItem Value="@((Guid?)owner.Key)">@owner.Value</MudSelectItem>
+        }
+    </MudSelect>
+
+    @if (_filter.HasActiveFilters)
+    {
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.FilterAltOff"
+                   OnClick="OnReset">
+            مسح الفلاتر
+        </MudButton>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public TaxiCarFilter Filter { get; set; } = default!;
+    [Parameter] public IReadOnlyList<TaxiCarFullDto> Cars { get; set; } = [];
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private TaxiCarFilter _filter => Filter;
+
+    private Dictionary<Guid, string> _owners = new();
+
+    protected override void OnParametersSet()
+    {
+        // قائمة الملاك تُشتق من السيارات المحمّلة — لا طلب إضافي للـ API
+        _owners = Cars
+            .Where(c => c.OwnerId != Guid.Empty && !string.IsNullOrWhiteSpace(c.OwnerName))
+            .GroupBy(c => c.OwnerId)
+            .ToDictionary(g => g.Key, g => g.First().OwnerName);
+    }
+
+    private async Task OnSearchChanged(string value)
+    {
+        _filter.Search = value;
+        await NotifyAsync();
+    }
+
+    private async Task OnStateChanged(string value, bool isInspection)
+    {
+        if (isInspection) _filter.InspectionState = value;
+        else _filter.InsuranceState = value;
+
+        await NotifyAsync();
+    }
+
+    private async Task OnOwnerChanged(Guid? value)
+    {
+        _filter.OwnerId = value;
+        await NotifyAsync();
+    }
+
+    private async Task OnReset()
+    {
+        _filter.Reset();
+        await NotifyAsync();
+    }
+
+    private Task NotifyAsync() => Changed.InvokeAsync();
+}

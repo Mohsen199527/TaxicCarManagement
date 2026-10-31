@@ -19,14 +19,22 @@
         string VIN,
         string CarName,
         int ReleaseYear,
-        DateTime TechnicalInspection,
+        DateOnly TechnicalInspection,
         bool IsTechnicalInspectionExpired,
-        DateTime InsuranceExpireDate,
+        DateOnly InsuranceExpireDate,
         bool IsInsuranceExpired,
         DateTime AssignedAt,
         Guid OwnerId,
         string OwnerName,
-        IReadOnlyList<string> SharedWith);
+        IReadOnlyList<string> SharedWith)
+    {
+        /// <summary>ينتهي خلال 30 يومًا أو أقل (يشمل المنتهي فعلًا)</summary>
+        public bool IsTechnicalInspectionExpiringSoon
+            => (TechnicalInspection.DayNumber - DateOnly.FromDateTime(DateTime.Today).DayNumber) <= 30;
+
+        public bool IsInsuranceExpiringSoon
+            => (InsuranceExpireDate.DayNumber - DateOnly.FromDateTime(DateTime.Today).DayNumber) <= 30;
+    }
 
     // GET /taxicar-archive?taxiCarId=... — archive (history) of a taxi car
     public record TaxiCarArchiveDriverDto(Guid Id, string FullName, string RelationShip);
