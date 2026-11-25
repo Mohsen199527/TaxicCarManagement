@@ -1,0 +1,282 @@
+@using TaxiCarManagement_UI.Features.Driver.AdjustmentBalance
+@using TaxiCarManagement_UI.Features.Driver.AssignNewTaxiCar
+@using TaxiCarManagement_UI.Features.Driver.UpdateDriver;
+@inject IDialogService dialogService
+
+<MudTable Items="@viewModel?.Drivers" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+    @* الأعمدة مطابقة لحقول الكيان الجذري Driver *@
+    <HeaderContent>
+        <MudTh>السائق</MudTh>
+        <MudTh>الرقم الوطني/الهوية</MudTh>
+        @* <MudTh>تاريخ الميلاد</MudTh> *@
+        @* <MudTh>الجنسية</MudTh> *@
+        <MudTh>العنوان</MudTh>
+        <MudTh>الهاتف</MudTh>
+        @* <MudTh>هاتف قريب</MudTh> *@
+        <MudTh>رقم الرخصة</MudTh>
+        @* <MudTh>انتهاء الرخصة</MudTh> *@
+        <MudTh>الوظيفة</MudTh>
+        <MudTh>الحالة</MudTh>
+        <MudTh>إجراءات</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudAvatar Size="Size.Medium">
+                @if (!string.IsNullOrWhiteSpace(context.Avatar))
+                {
+                        <MudImage Src="@context.Avatar" />
+                }
+                else
+                {
+                    @context.FullName[0]
+                }
+                    </MudAvatar>
+
+                <MudText>@context.FullName</MudText>
+            </MudStack>
+        </MudTd>
+        <MudTd>@context.IdentityNumber</MudTd>
+        @* <MudTd>@context.DOB.ToString("yyyy/MM/dd")</MudTd> *@
+        @* <MudTd>@context.Nationality</MudTd> *@
+        <MudTd>@context.FullAddress</MudTd>
+        <MudTd>@context.PhoneNumber</MudTd>
+        @* <MudTd>@context.RelativePhoneNumber</MudTd> *@
+        <MudTd>@context.LicenseNumber</MudTd>
+        @* <MudTd>
+            <MudChip T="String" Variant="Variant.Outlined" Size="Size.Small" Color="@(IsExpired(context.LicenseExpireDate)
+                                             ? Color.Error
+                                             : Color.Success)">
+                @context.LicenseExpireDate.ToString("yyyy-MM-dd")
+            </MudChip>
+        </MudTd> *@
+        <MudTd>@context.CurrentJob</MudTd>
+        <MudTd>
+            <MudChip T="String" Variant="Variant.Outlined" Size="Size.Small" Color="@StateColor(context.DriverState)">
+                @context.DriverState.ToArabicLabel()
+            </MudChip>
+        </MudTd>
+        <MudTd @onclick:stopPropagation="true">
+
+            <MudMenu DropShadow Icon="@Icons.Material.Filled.MoreVert">
+                @if (context.DriverState != DriverState.Pending)
+                {
+                    <MudMenuItem Class="pa-3" Label="عرض الملف كامل و الرصيد"
+                                 @onclick="@(() => OpenDriverDetailsDialog(context))" />
+                    <MudMenuItem Class="pa-3" Label="اسناد سيارة اجرة جديدة"
+                                 @onclick="@(() => OpenAssignNewTaxiCarDialog(context))" />
+                    @if (context.DriverState == DriverState.Inactive)
+                    {
+                        <MudMenuItem Class="pa-3" Label="تنشيط السائق" @onclick="() => OpenActivationMessageBox(context)" />
+                        
+                    }
+                    else if (context.DriverState == DriverState.Active)
+                    {
+                        <MudMenuItem Class="pa-3" Label="ايقاف السائق" @onclick="() => OpenDeactivationMessageBox(context)" />
+                    }
+                }
+                else
+                {
+                    <MudMenuItem Class="pa-3" Label="مراجعة السائق" @onclick="() => OpenReviewMessageBox(context)" />
+                    <MudMenuItem Class="pa-3" Label="حذف السائق" @onclick="() => OpenDeleteMessageBox(context)" />
+                    <MudMenuItem Class="pa-3" Label="تعديل الرصيد الافتتاحي"
+                                 @onclick="() => OpenAdjustmentBalanceDialog(context.Id)" /> @* //make label based on driver state *@
+                }
+                <MudMenuItem Class="pa-3" Label="تعديل بيانات السائق" @onclick="() => OpenUpdateDialog(context.Id)" />
+            </MudMenu>
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+<MudMessageBox @ref="_mudMessageBox" Title="@_title" CancelText="الغاء">
+    <MessageContent>
+        @_message
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Filled" Color="@_colorButton" StartIcon="@_icon">
+            @_textButton
+        </MudButton>
+    </YesButton>
+</MudMessageBox>
+
+@code {
+    [CascadingParameter] public GetAllDriversViewModel? viewModel { get; set; }
+
+    MudMessageBox _mudMessageBox = default!;
+    string _message = string.Empty;
+    string _textButton = string.Empty;
+    string _title = string.Empty;
+    string? _icon = string.Empty;
+    Color _colorButton;
+
+    async Task OpenUpdateDialog(Guid id)
+    {
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.Large,
+            FullWidth = true,
+            CloseButton = false,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await dialogService.ShowAsync<UpdateDriverDialog>(
+            title: "",
+            options: options,
+            parameters: new DialogParameters<UpdateDriverDialog>
+            {
+                { p => p.DriverId, id }
+            }
+        );
+
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: true } && viewModel is not null)
+            await viewModel.LoadDriversAsync();
+    }
+
+    async Task OpenDeleteMessageBox(DriverModel model)
+    {
+        _title = $"تنبيه";
+        _textButton = $"حذف";
+        _message = $"هل تريد حذف {model.FullName}";
+        _icon = Icons.Material.Filled.DeleteForever;
+        _colorButton = Color.Error;
+
+        bool? result = await _mudMessageBox.ShowAsync();
+
+        if (result.HasValue && viewModel is not null)
+            await viewModel.DeleteDriver(model.Id);
+    }
+
+    async Task OpenReviewMessageBox(DriverModel model)
+    {
+        _title = $"تنبيه";
+        _textButton = $"نعم";
+        _message = $"هل تريد الموافقة على {model.FullName}";
+        _icon = string.Empty;
+        _colorButton = Color.Success;
+
+        bool? result = await _mudMessageBox.ShowAsync();
+
+        if (result.HasValue && viewModel is not null)
+            await viewModel.Review(model.Id);
+    }
+
+    async Task OpenActivationMessageBox(DriverModel model)
+    {
+        _title = $"تنبيه";
+        _textButton = $"نعم";
+        _message = $"هل تريد تفعيل {model.FullName}";
+        _icon = string.Empty;
+        _colorButton = Color.Success;
+
+        bool? result = await _mudMessageBox.ShowAsync();
+
+        if (result.HasValue && viewModel is not null)
+            await viewModel.ActivateDriver(model.Id);
+    }
+
+    async Task OpenDeactivationMessageBox(DriverModel model)
+    {
+        _title = $"تنبيه";
+        _textButton = $"نعم";
+        _message = $"هل تريد ايقاف  {model.FullName}";
+        _icon = string.Empty;
+        _colorButton = Color.Error;
+
+        bool? result = await _mudMessageBox.ShowAsync();
+
+        if (result.HasValue && viewModel is not null)
+            await viewModel.DeactiveDriver(model.Id);
+    }
+
+    async Task OpenAdjustmentBalanceDialog(Guid id)
+    {
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.ExtraSmall,
+            FullWidth = true,
+            CloseButton = false,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await dialogService.ShowAsync<AdjustmentBalanceDialog>(
+            title: "",
+            options: options,
+            parameters: new DialogParameters<UpdateDriverDialog>
+            {
+                { p => p.DriverId, id }
+            }
+        );
+
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: true } && viewModel is not null)
+            await viewModel.LoadDriversAsync();
+    }
+
+    async Task OpenDriverDetailsDialog(DriverModel model)
+    {
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseButton = false,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await dialogService.ShowAsync<DriverDetailsDialog>(
+            title: "",
+            options: options,
+            parameters: new DialogParameters<DriverDetailsDialog>()
+            {
+                { p => p.Model, model}
+            }
+        );
+    }
+
+
+    async Task OpenAssignNewTaxiCarDialog(DriverModel model)
+    {
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.Medium,
+            FullWidth = true,
+            CloseButton = false,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await dialogService.ShowAsync<AssignNewTaxiCarDialog>(
+            title: "",
+            options: options,
+            parameters: new DialogParameters<AssignNewTaxiCarDialog>
+            {
+                { p => p.DriverId, model.Id },
+                { p => p.DriverName, model.FullName }
+            }
+        );
+
+        var result = await dialog.Result;
+
+        if (result is { Canceled: false, Data: true } && viewModel is not null)
+            await viewModel.LoadDriversAsync();
+    }
+
+    Color StateColor(DriverState state)
+        => state switch
+        {
+            DriverState.Active => Color.Success,
+            DriverState.Inactive => Color.Error,
+            DriverState.Pending => Color.Secondary,
+            DriverState.Rejected => Color.Error,
+            _ => Color.Transparent
+        };
+
+    bool IsExpired(DateOnly licenseDate)
+        => licenseDate < DateOnly.FromDateTime(DateTime.Today);
+
+}

@@ -1,0 +1,259 @@
+@inherits BaseComponent
+@inject ISnackbar snackbar
+@inject UpdateDriverViewModel viewModel
+
+<MudDialog Class="pa-2">
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Title</MudText>
+    </TitleContent>
+
+    <DialogContent>
+        <MudForm @ref="_form" Model="@viewModel.Model">
+
+            <MudGrid Spacing="3">
+
+                @* Personal Information *@
+                <MudItem xs="12">
+                    <MudText Typo="Typo.subtitle1" Color="Color.Primary">
+                        المعلومات الشخصية
+                    </MudText>
+                    <MudDivider Class="mb-3" />
+                </MudItem>
+
+                <MudItem xs="12" Class="mb-2">
+                    <UploadPhoto @bind-ImageBytes="@viewModel.Model.Profile" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="الاسم" @bind-Value="viewModel.Model.FullName"
+                                  For="@(() => viewModel.Model.FullName)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="اللقب" @bind-Value="viewModel.Model.SureName"
+                                  For="@(() => viewModel.Model.SureName)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="اسم الوالدة" @bind-Value="viewModel.Model.MotherName"
+                                  For="@(() => viewModel.Model.MotherName)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="مكان الولادة" @bind-Value="viewModel.Model.POB"
+                                  For="@(() => viewModel.Model.POB)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudDatePicker Label="تاريخ الميلاد" @bind-Date="@viewModel.Model.DOB"
+                                   For="@(() => viewModel.Model.DOB)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="الجنسية" @bind-Value="viewModel.Model.Nationality"
+                                  For="@(() => viewModel.Model.Nationality)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudSelect T="MaritalStatus" Label="الحالة الاجتماعية" @bind-Value="viewModel.Model.MaritalStatus"
+                               Variant="Variant.Outlined">
+
+                        @foreach (var status in Enum.GetValues<MaritalStatus>())
+                        {
+                            <MudSelectItem Value="@status">
+                                @status.ToArabicLabel()
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="الوظيفة الحالية" @bind-Value="viewModel.Model.CurrentJob"
+                                  For="@(() => viewModel.Model.CurrentJob)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="مسار صورة السائق (اختياري)"
+                                  @bind-Value="viewModel.Model.DriverImagePath" For="@(() => viewModel.Model.DriverImagePath)"
+                                  Variant="Variant.Outlined" Placeholder="images/default.png" />
+                </MudItem>
+
+
+                @* Address Information *@
+                <MudItem xs="12">
+                    <MudText Typo="Typo.subtitle1" Color="Color.Primary">
+                        معلومات العنوان
+                    </MudText>
+                    <MudDivider Class="mb-3" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="العنوان" @bind-Value="viewModel.Model.Address"
+                                  For="@(() => viewModel.Model.Address)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="المحلة/المنطقة" @bind-Value="viewModel.Model.Locality"
+                                  For="@(() => viewModel.Model.Locality)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="أقرب نقطة دالة" @bind-Value="viewModel.Model.NearestLandMark"
+                                  For="@(() => viewModel.Model.NearestLandMark)" Variant="Variant.Outlined" />
+                </MudItem>
+
+
+                @* Official Documents *@
+                <MudItem xs="12">
+                    <MudText Typo="Typo.subtitle1" Color="Color.Primary">
+                        الوثائق الرسمية
+                    </MudText>
+                    <MudDivider Class="mb-3" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="رقم الهوية" @bind-Value="viewModel.Model.IdentityNumber"
+                                  For="@(() => viewModel.Model.IdentityNumber)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="الرقم الوطني" @bind-Value="viewModel.Model.NationalNo"
+                                  For="@(() => viewModel.Model.NationalNo)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="رقم التسجيل" @bind-Value="viewModel.Model.RegistrationNo"
+                                  For="@(() => viewModel.Model.RegistrationNo)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="رقم رخصة القيادة" @bind-Value="viewModel.Model.LicenseNumber"
+                                  For="@(() => viewModel.Model.LicenseNumber)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudDatePicker Label="انتهاء رخصة القيادة" @bind-Date="@viewModel.Model.LicenseExpireDate"
+                                   For="@(() => viewModel.Model.LicenseExpireDate)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="رقم الجواز" @bind-Value="viewModel.Model.PassportNo"
+                                  For="@(() => viewModel.Model.PassportNo)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudDatePicker Label="انتهاء الجواز" @bind-Date="@viewModel.Model.PassportExpireDate"
+                                   For="@(() => viewModel.Model.PassportExpireDate)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudTextField T="String" Label="مكان الإصدار" @bind-Value="viewModel.Model.PlaceOfIssue"
+                                  For="@(() => viewModel.Model.PlaceOfIssue)" Variant="Variant.Outlined" />
+                </MudItem>
+
+
+                @* Contact Information *@
+                <MudItem xs="12">
+                    <MudText Typo="Typo.subtitle1" Color="Color.Primary">
+                        معلومات التواصل
+                    </MudText>
+                    <MudDivider Class="mb-3" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="String" Label="رقم الهاتف" @bind-Value="viewModel.Model.PhoneNumber"
+                                  For="@(() => viewModel.Model.PhoneNumber)" Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="String" Label="هاتف أحد الأقارب" @bind-Value="viewModel.Model.RelativePhoneNumber"
+                                  For="@(() => viewModel.Model.RelativePhoneNumber)" Variant="Variant.Outlined" />
+                </MudItem>
+
+            </MudGrid>
+
+            @* @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-3">
+                    @_errorMessage
+                </MudAlert>
+            } *@
+
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="@(() => CloseDialog())">
+            إلغاء
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ProcessHandle" Disabled="_isSavingProgress">
+
+            @if (_isSavingProgress)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+            }
+
+            حفظ
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+<MudOverlay Visible DarkBackground />
+
+@code {
+    [Parameter] public Guid DriverId { get; set; }
+    public string? Title { get; set; } = "تعديل بيانات السائق";
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private MudForm _form = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel.ErrorOccurred += OnErrorOccurred;
+        await viewModel.LoadDriverAsync(DriverId);
+    }
+
+    private bool _isSavingProgress;
+
+    private async Task ProcessHandle()
+    {
+        await _form.Validate();
+
+        if (!_form.IsValid)
+            return;
+
+        _isSavingProgress = true;
+
+        try
+        {
+            var result = await viewModel.UpdateAsync();
+
+            if (result.Success)
+            {
+                snackbar.Add(result.Message, Severity.Success);
+                CloseDialog(isSuccess: true);
+            }
+        }
+        finally
+        {
+            _isSavingProgress = false;
+        }
+    }
+
+    private void CloseDialog(bool isSuccess = false)
+    {
+        MudDialog.Close(isSuccess);
+    }
+
+    private static DateTime? ToDateTime(DateOnly value)
+        => value == default
+            ? null
+            : value.ToDateTime(TimeOnly.MinValue);
+
+    private static DateOnly ToDateOnly(DateTime? value)
+        => value.HasValue
+            ? DateOnly.FromDateTime(value.Value)
+            : default;
+}

@@ -84,3 +84,7 @@ Accept: application/json
 
 PUT {{TaxiCarManagement_Api_HostAddress}}/reject-driver/0f7ce3f1-00f9-4bd1-8fde-06f50350c5c0
 Accept: application/json
+
+###
+
+GET {{TaxiCarManagement_Api_HostAddress}}/drivers/kpis

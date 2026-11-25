@@ -73,9 +73,9 @@ h1:focus {
 }
 
 .bento-wrapper {
-    background: var(--bento-mist);
+    /* background: var(--bento-mist); */
     border-radius: var(--bento-radius);
-    min-height: 100vh;
+    /* min-height: 100vh; */
 }
 
 /* Make all MudGrid items equal height per row */

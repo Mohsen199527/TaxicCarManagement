@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "TaxiCarManagement_UI.Client",
   "resources": {
-    "hash": "sha256-Na6XNFgGdGYRdUCYscUX/T4vOEc2OJnokKmMURDT04Y=",
+    "hash": "sha256-tE9K88eYKbVGpEXsYXdPrb6zpNuKv7ZVmryiBYO885A=",
     "fingerprinting": {
       "Microsoft.AspNetCore.Authorization.bvu82j4ad3.wasm": "Microsoft.AspNetCore.Authorization.wasm",
       "Microsoft.AspNetCore.Components.ptfrz3fits.wasm": "Microsoft.AspNetCore.Components.wasm",
@@ -204,8 +204,8 @@
       "icudt_CJK.tjcz0u77k5.dat": "icudt_CJK.dat",
       "icudt_EFIGS.tptq2av103.dat": "icudt_EFIGS.dat",
       "icudt_no_CJK.lfu7j35m59.dat": "icudt_no_CJK.dat",
-      "TaxiCarManagement_UI.Client.hb42qj3r7a.wasm": "TaxiCarManagement_UI.Client.wasm",
-      "TaxiCarManagement_UI.Client.esjq93ozjx.pdb": "TaxiCarManagement_UI.Client.pdb"
+      "TaxiCarManagement_UI.Client.vyd73ats89.wasm": "TaxiCarManagement_UI.Client.wasm",
+      "TaxiCarManagement_UI.Client.vs8cpa0pak.pdb": "TaxiCarManagement_UI.Client.pdb"
     },
     "jsModuleNative": {
       "dotnet.native.wlvwu26j41.js": "sha256-/FFh+hncmkDjkVdq8mZIy51/nXHJPYNgd/njEJAau7U="
@@ -418,10 +418,10 @@
       "WindowsBase.xrh1pzsh17.wasm": "sha256-PTVr6817aTUbnsNJNYM62QqznC41vKx+idMw2oKPQYI=",
       "mscorlib.c152hgsws1.wasm": "sha256-ADd9npxSWUEINZHpLAjdur/nbu8vDJWQnpTcdZzxhZo=",
       "netstandard.d2l21p6due.wasm": "sha256-JRwvgwrWXzEvLc098p6yD5FUWPaL7gHOu4gJzRkmQ1c=",
-      "TaxiCarManagement_UI.Client.hb42qj3r7a.wasm": "sha256-owddNqOo+rD1SxD0y6HjUkGJHPj7PKO0c6uQrTG58HM="
+      "TaxiCarManagement_UI.Client.vyd73ats89.wasm": "sha256-d13cWxU5TEVEB1gZVvP2Dj7jtF62ADc+ZOhLsMMWw7I="
     },
     "pdb": {
-      "TaxiCarManagement_UI.Client.esjq93ozjx.pdb": "sha256-rrucY314vSwDGwgfYOD1Lsd++GUVqg2yKj499C9WsmQ="
+      "TaxiCarManagement_UI.Client.vs8cpa0pak.pdb": "sha256-jxhiCoGtp/smQr2XlNQioJXieeVqOyMguX9u/IXtEI0="
     }
   },
   "cacheBootResources": true,

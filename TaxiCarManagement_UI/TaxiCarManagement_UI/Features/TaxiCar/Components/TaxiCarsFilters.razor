@@ -3,44 +3,41 @@
 
 @* شريط فلترة صفحة سيارات النقل — يعمل مباشرة على كائن TaxiCarFilter *@
 
-<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap" Class="pb-4">
+<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="6" Wrap="Wrap.Wrap" Class="pb-10">
 
-    <MudTextField T="string" Label="بحث" Placeholder="اللوحة، السيارة، المالك، VIN..."
-                  Value="@_filter.Search" ValueChanged="OnSearchChanged"
-                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
-                  Immediate="true" Clearable="true" Style="min-width:260px;" />
+    <MudTextField T="String" Variant="Variant.Outlined" Label="بحث" Placeholder="اللوحة، السيارة، المالك، VIN..."
+                  Value="@_filter.Search" ValueChanged="OnSearchChanged" Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search" Immediate Clearable />
+    <MudStack Row>
+        <MudSelect T="String" Variant="Variant.Outlined" Label="الفحص الفني" Value="@_filter.InspectionState"
+                   ValueChanged="@(v => OnStateChanged(v, isInspection: true))" Margin="Margin.Dense" Style="min-width:160px;">
+            <MudSelectItem Value="@("all")">الكل</MudSelectItem>
+            <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
+            <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
+            <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
+        </MudSelect>
 
-    <MudSelect T="string" Label="الفحص الفني" Value="@_filter.InspectionState"
-               ValueChanged="@(v => OnStateChanged(v, isInspection: true))"
-               Margin="Margin.Dense" Style="min-width:160px;">
-        <MudSelectItem Value="@("all")">الكل</MudSelectItem>
-        <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
-        <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
-        <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
-    </MudSelect>
+        <MudSelect T="String" Variant="Variant.Outlined" Label="التأمين" Value="@_filter.InsuranceState"
+                   ValueChanged="@(v => OnStateChanged(v, isInspection: false))" Margin="Margin.Dense"
+                   Style="min-width:160px;">
+            <MudSelectItem Value="@("all")">الكل</MudSelectItem>
+            <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
+            <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
+            <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
+        </MudSelect>
 
-    <MudSelect T="string" Label="التأمين" Value="@_filter.InsuranceState"
-               ValueChanged="@(v => OnStateChanged(v, isInspection: false))"
-               Margin="Margin.Dense" Style="min-width:160px;">
-        <MudSelectItem Value="@("all")">الكل</MudSelectItem>
-        <MudSelectItem Value="@("expired")">منتهي</MudSelectItem>
-        <MudSelectItem Value="@("expiring")">قارب الانتهاء</MudSelectItem>
-        <MudSelectItem Value="@("ok")">سارٍ</MudSelectItem>
-    </MudSelect>
-
-    <MudSelect T="Guid?" Label="المالك" Value="@_filter.OwnerId"
-               ValueChanged="OnOwnerChanged" Margin="Margin.Dense" Style="min-width:200px;">
-        <MudSelectItem Value="@((Guid?)null)">جميع الملاك</MudSelectItem>
-        @foreach (var owner in _owners)
-        {
-            <MudSelectItem Value="@((Guid?)owner.Key)">@owner.Value</MudSelectItem>
-        }
-    </MudSelect>
-
+        <MudSelect T="Guid?" Variant="Variant.Outlined" Label="المالك" Value="@_filter.OwnerId"
+                   ValueChanged="OnOwnerChanged" Margin="Margin.Dense" Style="min-width:200px;">
+            <MudSelectItem Value="@((Guid?)null)">جميع الملاك</MudSelectItem>
+            @foreach (var owner in _owners)
+            {
+                <MudSelectItem Value="@((Guid?)owner.Key)">@owner.Value</MudSelectItem>
+            }
+        </MudSelect>
+    </MudStack>
     @if (_filter.HasActiveFilters)
     {
-        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.FilterAltOff"
-                   OnClick="OnReset">
+        <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.FilterAltOff" OnClick="OnReset">
             مسح الفلاتر
         </MudButton>
     }

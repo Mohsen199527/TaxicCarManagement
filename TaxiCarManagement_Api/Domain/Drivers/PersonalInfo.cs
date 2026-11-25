@@ -14,7 +14,6 @@ public record PersonalInfo
         DOB = default;
         Nationality = null!;
         CurrentJob = null!;
-        DriverImagePath = null!;
     }
     public PersonalInfo(
     string fullName,
@@ -24,8 +23,7 @@ public record PersonalInfo
     DateOnly dob,
     string nationality,
     MaritalStatus maritalStatus,
-    string currentJob,
-    string driverImagePath
+    string currentJob
     )
     {
         if (string.IsNullOrWhiteSpace(fullName))
@@ -49,10 +47,6 @@ public record PersonalInfo
         if (string.IsNullOrWhiteSpace(currentJob))
             throw new DomainException("حقل الوظيفة الحالية فارغ");
 
-        if (string.IsNullOrWhiteSpace(driverImagePath))
-            throw new DomainException("حقل مسار الصورة فارغ");
-
-
         FullName = fullName;
         SureName = sureName;
         MotherName = motherName;
@@ -61,7 +55,6 @@ public record PersonalInfo
         Nationality = nationality;
         MaritalStatus = maritalStatus;
         CurrentJob = currentJob;
-        DriverImagePath = driverImagePath;
     }
 
     public string FullName { get; }
@@ -72,5 +65,4 @@ public record PersonalInfo
     public string Nationality { get; }
     public MaritalStatus MaritalStatus { get; }
     public string CurrentJob { get; }
-    public string DriverImagePath { get; }
 }

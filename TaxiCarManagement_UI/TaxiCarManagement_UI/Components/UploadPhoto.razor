@@ -1,0 +1,183 @@
+
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+
+@inject ISnackbar Snackbar
+
+<MudPaper Class="pa-4" Outlined="true">
+    <MudStack Row AlignItems="AlignItems.Center" Spacing="3" Class="my-4">
+
+        @if (!string.IsNullOrEmpty(_previewUrl))
+        {
+            <MudImage Src="@_previewUrl"
+                      Width="100"
+                      Height="100"
+                      ObjectFit="ObjectFit.Cover"
+                      Class="rounded-lg" />
+        }
+        else
+        {
+            <MudAvatar Size="Size.Large">
+                <MudIcon Icon="@Icons.Material.Filled.Person" />
+            </MudAvatar>
+        }
+
+        <MudStack Spacing="2">
+            <MudFileUpload T="IBrowserFile"
+                           @bind-Files="_pictureFile"
+                           OnFilesChanged="PreviewPicture"
+                           Accept=".jpg,.jpeg,.png">
+
+                <ActivatorContent>
+                    <MudIconButton Variant="Variant.Text"
+                                   Size="Size.Small"
+                                   Icon="@Icons.Material.Filled.FileUpload" />
+                </ActivatorContent>
+
+            </MudFileUpload>
+
+            @if (_pictureFile is not null)
+            {
+                <MudIconButton Color="Color.Error"
+                               Icon="@Icons.Material.Filled.Clear"
+                               Variant="Variant.Text"
+                               Size="Size.Small"
+                               OnClick="RemovePicture" />
+            }
+        </MudStack>
+
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter]
+    public byte[]? ImageBytes { get; set; }
+
+    [Parameter]
+    public EventCallback<byte[]?> ImageBytesChanged { get; set; }
+
+    private IBrowserFile? _pictureFile;
+    private string? _previewUrl;
+    private byte[]? _lastImageBytes;
+
+    private const long MaxFileSize = 10 * 1024 * 1024;
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private bool _disposed;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(_lastImageBytes, ImageBytes))
+            return;
+
+        _lastImageBytes = ImageBytes;
+
+        if (ImageBytes is null || ImageBytes.Length == 0)
+        {
+            _previewUrl = null;
+            return;
+        }
+
+        var contentType = GetContentType(ImageBytes);
+
+        if (contentType is null)
+        {
+            _previewUrl = null;
+            return;
+        }
+
+        FillImage(contentType, ImageBytes);
+    }
+
+    private async Task PreviewPicture()
+    {
+        var file = _pictureFile;
+
+        if (file is null || _disposed)
+            return;
+
+        if (file.Size > MaxFileSize)
+        {
+            Snackbar.Add("Maximum image size is 10 MB", Severity.Error);
+            _pictureFile = null;
+            return;
+        }
+
+        if (file.ContentType is not ("image/jpeg" or "image/png"))
+        {
+            Snackbar.Add("Only JPEG and PNG images are allowed", Severity.Error);
+            _pictureFile = null;
+            return;
+        }
+
+        try
+        {
+            using var stream = file.OpenReadStream(
+                MaxFileSize,
+                _lifetime.Token);
+
+            using var memoryStream = new MemoryStream();
+
+            await stream.CopyToAsync(memoryStream, _lifetime.Token);
+
+            if (_disposed)
+                return;
+
+            var bytes = memoryStream.ToArray();
+
+            FillImage(file.ContentType, bytes);
+
+            _lastImageBytes = bytes;
+
+            await ImageBytesChanged.InvokeAsync(bytes);
+        }
+        catch (OperationCanceledException)
+        {
+            // Component was disposed.
+        }
+    }
+
+    private void FillImage(string contentType, byte[] bytes)
+    {
+        _previewUrl =
+            $"data:{contentType};base64,{Convert.ToBase64String(bytes)}";
+    }
+
+    private static string? GetContentType(byte[] bytes)
+    {
+        if (bytes.Length >= 3 &&
+            bytes[0] == 0xFF &&
+            bytes[1] == 0xD8 &&
+            bytes[2] == 0xFF)
+            return "image/jpeg";
+
+        if (bytes.Length >= 8 &&
+            bytes[0] == 0x89 &&
+            bytes[1] == 0x50 &&
+            bytes[2] == 0x4E &&
+            bytes[3] == 0x47 &&
+            bytes[4] == 0x0D &&
+            bytes[5] == 0x0A &&
+            bytes[6] == 0x1A &&
+            bytes[7] == 0x0A)
+            return "image/png";
+
+        return null;
+    }
+
+    private async Task RemovePicture()
+    {
+        _pictureFile = null;
+        _previewUrl = null;
+        _lastImageBytes = null;
+
+        await ImageBytesChanged.InvokeAsync(null);
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

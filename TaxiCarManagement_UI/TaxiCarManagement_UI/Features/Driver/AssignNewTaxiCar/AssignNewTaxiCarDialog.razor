@@ -1,0 +1,150 @@
+@inherits BaseComponent
+@inject ISnackbar Snackbar
+@inject AssignNewTaxiCarViewModel viewModel
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            إسناد سيارة أجرة إلى: @DriverName
+        </MudText>
+    </TitleContent>
+
+    <DialogContent>
+        <MudForm @ref="_form" Model="viewModel.Model">
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" md="6">
+                    <MudSelect T="Guid?"
+                               Label="اختر السيارة"
+                               @bind-Value="viewModel.Model.CarId"
+                               For="@(() => viewModel.Model.CarId)"
+                               Variant="Variant.Outlined"
+                               Required="true"
+                               RequiredError="يجب اختيار السيارة">
+
+                        @foreach (var car in viewModel.Cars)
+                        {
+                            <MudSelectItem Value="@((Guid?)car.Id)">
+                                @car.CarName
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="الرقم المرجعي"
+                                  @bind-Value="viewModel.Model.ReferenceNumber"
+                                  For="@(() => viewModel.Model.ReferenceNumber)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="الرقم التسلسلي (شاسيه)"
+                                  @bind-Value="viewModel.Model.SerialNumber"
+                                  For="@(() => viewModel.Model.SerialNumber)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="رقم اللوحة"
+                                  @bind-Value="viewModel.Model.PlateNumber"
+                                  For="@(() => viewModel.Model.PlateNumber)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="رقم المحرك"
+                                  @bind-Value="viewModel.Model.EngineNumber"
+                                  For="@(() => viewModel.Model.EngineNumber)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="VIN"
+                                  @bind-Value="viewModel.Model.VIN"
+                                  For="@(() => viewModel.Model.VIN)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudDatePicker Label="تاريخ الفحص الفني"
+                                   @bind-Date="viewModel.Model.TechnicalInspection"
+                                   For="@(() => viewModel.Model.TechnicalInspection)"
+                                   Variant="Variant.Outlined" />
+                </MudItem>
+
+                <MudItem xs="12" md="4">
+                    <MudDatePicker Label="انتهاء التأمين"
+                                   @bind-Date="viewModel.Model.InsuranceExpireDate"
+                                   For="@(() => viewModel.Model.InsuranceExpireDate)"
+                                   Variant="Variant.Outlined" />
+                </MudItem>
+
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="() => CloseDialog()">
+            إلغاء
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="ProcessAsync"
+                   Disabled="viewModel.IsLoading">
+
+            @if (viewModel.IsLoading)
+            {
+                <MudProgressCircular Size="Size.Small"
+                                     Indeterminate="true"
+                                     Class="ms-2" />
+            }
+
+            إسناد
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public Guid DriverId { get; set; }
+    [Parameter] public string DriverName { get; set; } = string.Empty;
+
+    private MudForm _form = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel.ErrorOccurred += OnErrorOccurred;
+        viewModel.Model.OwnerId = DriverId;
+        await viewModel.LoadCarsAsync();
+    }
+
+    private async Task ProcessAsync()
+    {
+        await _form.Validate();
+
+        if (!_form.IsValid)
+            return;
+
+        var res = await viewModel.AssignTaxiCarAsync();
+
+        if (res.Success)
+        {
+            Snackbar.Add(res.Message, Severity.Success);
+            CloseDialog(true);
+        }
+    }
+
+    private void CloseDialog(bool isSuccess = false)
+    {
+        MudDialog.Close(isSuccess);
+    }
+}

@@ -59,6 +59,9 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
@@ -67,8 +70,21 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageProcessingStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsApproved")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastTransaction")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("ReviewAt")
                         .HasColumnType("datetime2");
@@ -360,6 +376,34 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                                 .HasForeignKey("DriverId");
                         });
 
+                    b.OwnsOne("TaxiCarManagement_Api.ValueObject.DriverImage", "Image", b1 =>
+                        {
+                            b1.Property<Guid>("DriverId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Avatar")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Avatar_Image");
+
+                            b1.Property<byte[]>("ImageHash")
+                                .IsRequired()
+                                .HasColumnType("varbinary(max)")
+                                .HasColumnName("Hashed_Image");
+
+                            b1.Property<string>("Profile")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("Profile_Image");
+
+                            b1.HasKey("DriverId");
+
+                            b1.ToTable("Drivers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DriverId");
+                        });
+
                     b.OwnsOne("TaxiCarManagement_Api.ValueObject.PersonalInfo", "PersonalInfo", b1 =>
                         {
                             b1.Property<Guid>("DriverId")
@@ -374,12 +418,6 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                             b1.Property<DateOnly>("DOB")
                                 .HasColumnType("date")
                                 .HasColumnName("DOB");
-
-                            b1.Property<string>("DriverImagePath")
-                                .IsRequired()
-                                .HasMaxLength(500)
-                                .HasColumnType("nvarchar(500)")
-                                .HasColumnName("DriverImagePath");
 
                             b1.Property<string>("FullName")
                                 .IsRequired()
@@ -427,6 +465,8 @@ namespace TaxiCarManagement_Api.Infrastructure.Migrations
                     b.Navigation("AddressInfo");
 
                     b.Navigation("ContactInfo");
+
+                    b.Navigation("Image");
 
                     b.Navigation("OfficialDocuments");
 

@@ -1,0 +1,438 @@
+@using TaxiCarManagement_UI.Features.Driver.GetAllDrivers
+
+<MudDialog Class="pa-2" Style="height: 50vh">
+
+    <DialogContent>
+
+        <MudTabs Rounded="true" Elevation="0">
+
+            @* 1. Personal Information *@
+            <MudTabPanel Text="المعلومات الشخصية" Icon="@Icons.Material.Filled.Person">
+
+                <MudGrid Spacing="2" Class="mt-3">
+
+                    @if (!string.IsNullOrWhiteSpace(Model.DriverImagePath))
+                    {
+                        <MudItem xs="12" Class="mb-3">
+                            <MudAvatar Size="Size.Large" Variant="Variant.Outlined">
+                                <MudImage Src="@Model.Avatar" Alt="@Model.DisplayName" />
+                            </MudAvatar>
+                        </MudItem>
+                    }
+
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            الاسم الكامل
+                        </MudText>
+                        <MudText Typo="Typo.body1">
+                            @Model.DisplayName
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            اسم الأم
+                        </MudText>
+                        <MudText Typo="Typo.body1">
+                            @Model.MotherName
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6" md="4">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            تاريخ الميلاد
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.DOB.ToString("yyyy/MM/dd")
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6" md="4">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            مكان الميلاد
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.POB
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6" md="4">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            الجنسية
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.Nationality
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            الوظيفة الحالية
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.CurrentJob
+                        </MudText>
+                    </MudItem>
+                </MudGrid>
+
+            </MudTabPanel>
+
+
+            @* 2. Address Information *@
+            <MudTabPanel Text="العنوان" Icon="@Icons.Material.Filled.LocationOn">
+
+                <MudPaper Outlined="true" Class="pa-3 mt-3">
+
+                    <MudText Typo="Typo.subtitle2" Color="Color.Primary">
+                        العنوان الكامل
+                    </MudText>
+
+                    <MudDivider Class="my-2" />
+
+                    <MudText Typo="Typo.body1">
+                        @(string.IsNullOrWhiteSpace(Model.FullAddress)
+                            ? "غير محدد"
+                            : Model.FullAddress)
+                    </MudText>
+
+                </MudPaper>
+
+            </MudTabPanel>
+
+
+            @* 3. Official Documents *@
+            <MudTabPanel Text="المستندات الرسمية" Icon="@Icons.Material.Filled.Description">
+
+                <MudGrid Spacing="2" Class="mt-3">
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            الرقم الوطني
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.NationalNo
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            رقم الهوية
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.IdentityNumber
+                        </MudText>
+                    </MudItem>
+
+                    <MudDivider Class="my-2" />
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            رقم رخصة القيادة
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.LicenseNumber
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            انتهاء رخصة القيادة
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.LicenseExpireDate.ToString("yyyy/MM/dd")
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            رقم جواز السفر
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.PassportNo
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            انتهاء جواز السفر
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.PassportExpireDate.ToString("yyyy/MM/dd")
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            مكان الإصدار
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.PlaceOfIssue
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            رقم التسجيل
+                        </MudText>
+                        <MudText Typo="Typo.body2">
+                            @Model.RegistrationNo
+                        </MudText>
+                    </MudItem>
+
+                </MudGrid>
+
+            </MudTabPanel>
+
+
+            @* 4. Contact and Taxi Cars *@
+            <MudTabPanel Text="التواصل والسيارات" Icon="@Icons.Material.Filled.DirectionsCar">
+
+                <MudGrid Spacing="2" Class="mt-3">
+
+                    @* Contact Information *@
+                    <MudItem xs="12" md="6">
+                        <MudPaper Height="100%" Outlined="true" Class="pa-3" >
+
+                            <MudText Typo="Typo.subtitle2" Color="Color.Primary">
+                                معلومات التواصل
+                            </MudText>
+
+                            <MudDivider Class="my-2" />
+
+                            <MudStack Spacing="2">
+
+                                <MudText Typo="Typo.body2">
+                                    <b>رقم الهاتف:</b>
+                                    @Model.PhoneNumber
+                                </MudText>
+
+                                <MudText Typo="Typo.body2">
+                                    <b>هاتف أحد الأقارب:</b>
+                                    @(string.IsNullOrWhiteSpace(Model.RelativePhoneNumber)
+                                        ? "غير محدد"
+                                        : Model.RelativePhoneNumber)
+                                </MudText>
+
+                            </MudStack>
+
+                        </MudPaper>
+                    </MudItem>
+
+
+                    @* Taxi Cars Summary *@
+                    <MudItem xs="12" md="6">
+                        <MudPaper Height="100%" Outlined="true" Class="pa-3">
+
+                            <MudText Typo="Typo.subtitle2" Color="Color.Primary">
+                                السيارات المسندة
+                            </MudText>
+
+                            <MudDivider Class="my-2" />
+
+                            <MudText Typo="Typo.h4">
+                                @Model.TaxiCars.Count
+                            </MudText>
+
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                إجمالي السيارات المسندة
+                            </MudText>
+
+                            <MudStack Row="true" Spacing="2" Class="mt-2">
+
+                                <MudChip T="string" Size="Size.Small" Color="Color.Success">
+                                    مالك: @OwnerCarsCount
+                                </MudChip>
+
+                                <MudChip T="string" Size="Size.Small" Color="Color.Info">
+                                    مشترك: @SharedCarsCount
+                                </MudChip>
+
+                            </MudStack>
+
+                        </MudPaper>
+                    </MudItem>
+
+
+                    @* Taxi Cars List *@
+                    <MudItem xs="12">
+
+                        <MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-2">
+                            تفاصيل السيارات
+                        </MudText>
+
+                        @if (Model.TaxiCars.Count == 0)
+                        {
+                            <MudPaper Outlined="true" Class="pa-4">
+
+                                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.DirectionsCar" Color="Color.Default"
+                                             Size="Size.Large" />
+
+                                    <MudText Color="Color.Secondary">
+                                        لا توجد سيارات مسندة لهذا السائق.
+                                    </MudText>
+
+                                </MudStack>
+
+                            </MudPaper>
+                        }
+                        else
+                        {
+                            <MudStack Spacing="2">
+
+                                @foreach (var car in Model.TaxiCars)
+                                {
+                                    <MudPaper Outlined="true" Class="pa-3" @key="car.PlateNumber">
+
+                                        <MudStack Spacing="2">
+
+                                            @* Car Header *@
+                                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+
+                                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+
+                                                    <MudIcon Icon="@Icons.Material.Filled.DirectionsCar" Color="Color.Primary"
+                                                             Size="Size.Large" />
+
+                                                    <MudStack Spacing="0">
+
+                                                        <MudText Typo="Typo.subtitle1">
+                                                            @car.Car
+                                                        </MudText>
+
+                                                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                            @car.PlateNumber
+                                                        </MudText>
+
+                                                    </MudStack>
+
+                                                </MudStack>
+
+                                                <MudChip T="string" Size="Size.Small"
+                                                         Color="@(car.IsOwner ? Color.Success : Color.Info)">
+                                                    @(car.IsOwner ? "مالك السيارة" : "سيارة مشتركة")
+                                                </MudChip>
+
+                                            </MudStack>
+
+                                            <MudDivider />
+
+                                            @* Car Information *@
+                                            <MudGrid Spacing="2">
+
+                                                <MudItem xs="6" md="4">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        سنة الصنع
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.ReleaseYear
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="6" md="4">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        سعة المحرك
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.EngineCapacity
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="12" md="4">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        الرقم المرجعي
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.ReferenceNumber
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="12" md="6">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        الرقم التسلسلي
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.SerialNumber
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="12" md="6">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        رقم الهيكل (VIN)
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.VIN
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="6" md="6">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        انتهاء الفحص الفني
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.TechnicalInspectionExpireDate.ToString("yyyy/MM/dd")
+                                                    </MudText>
+                                                </MudItem>
+
+                                                <MudItem xs="6" md="6">
+                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                        انتهاء التأمين
+                                                    </MudText>
+                                                    <MudText Typo="Typo.body2">
+                                                        @car.InsuranceExpireDate.ToString("yyyy/MM/dd")
+                                                    </MudText>
+                                                </MudItem>
+
+                                            </MudGrid>
+
+                                        </MudStack>
+
+                                    </MudPaper>
+                                }
+
+                            </MudStack>
+                        }
+
+                    </MudItem>
+
+                </MudGrid>
+
+            </MudTabPanel>
+
+        </MudTabs>
+
+    </DialogContent>
+
+
+    <DialogActions>
+
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CloseDialog">
+            إغلاق
+        </MudButton>
+
+    </DialogActions>
+
+</MudDialog>
+
+
+@code {
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public DriverModel Model { get; set; } = default!;
+
+    private int OwnerCarsCount =>
+        Model.TaxiCars.Count(c => c.IsOwner);
+
+    private int SharedCarsCount =>
+        Model.TaxiCars.Count(c => !c.IsOwner);
+
+    private void CloseDialog()
+    {
+        MudDialog.Close();
+    }
+}

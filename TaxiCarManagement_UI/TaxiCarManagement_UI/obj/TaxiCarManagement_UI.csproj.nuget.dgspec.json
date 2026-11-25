@@ -146,6 +146,10 @@
               "target": "Package",
               "version": "[9.0.7, )"
             },
+            "Microsoft.AspNetCore.SignalR.Client": {
+              "target": "Package",
+              "version": "[9.0.13, )"
+            },
             "MudBlazor": {
               "target": "Package",
               "version": "[8.15.0, )"

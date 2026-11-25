@@ -4,6 +4,7 @@ namespace TaxiCarManagement_Api.Domain
 {
     public class Driver : AggregateRoot
     {
+        public DriverImage? Image { get; set; }
         public PersonalInfo? PersonalInfo { get; private set; }
         public AddressInfo? AddressInfo { get; private set; }
         public DocumentInfo? OfficialDocuments { get; private set; }
@@ -15,6 +16,12 @@ namespace TaxiCarManagement_Api.Domain
 
         public Guid? ReviewBy { get; private set; }
         public DateTime? ReviewAt { get; private set; }
+        public decimal OpeningBalance { get; private set; }
+        public decimal Balance { get; private set; }
+        public DateTime LastTransaction { get; private set; }
+
+        public DriverImageProcessingStatus ImageProcessingStatus { get; set; } = DriverImageProcessingStatus.None;
+        public string? FailureReason { get; private set; }
 
         private readonly List<Guid> _ownerTaxiCarIds = [];
         private readonly List<Guid> _sharedTaxiCarIds = [];
@@ -29,7 +36,8 @@ namespace TaxiCarManagement_Api.Domain
             PersonalInfo personalInfo,
             AddressInfo addressInfo,
             DocumentInfo officialDocuments,
-            ContactInfo contactInfo)
+            ContactInfo contactInfo,
+            decimal openingBalance)
         {
             ArgumentNullException.ThrowIfNull(personalInfo);
             ArgumentNullException.ThrowIfNull(addressInfo);
@@ -44,7 +52,9 @@ namespace TaxiCarManagement_Api.Domain
                 AddressInfo = addressInfo,
                 OfficialDocuments = officialDocuments,
                 ContactInfo = contactInfo,
-                DriverState = DriverState.Pending
+                DriverState = DriverState.Pending,
+                OpeningBalance = openingBalance,
+                Balance = openingBalance,
             };
         }
 
@@ -74,6 +84,74 @@ namespace TaxiCarManagement_Api.Domain
             OfficialDocuments = officialDocuments;
         }
 
+        public decimal AdjustBalance(decimal newBalance)
+        {
+            var difference = newBalance - Balance;
+            if (difference == 0)
+                throw new DomainException("لا يوجد فرق بين القيمة الحالية و الجديدة");
+
+            OpeningBalance = newBalance;
+            Balance += difference;
+
+            return difference;
+        }
+
+        public void StartImageProcessing()
+        {
+            if (ImageProcessingStatus == DriverImageProcessingStatus.Processing)
+                throw new DomainException("تحت المعالجة مسبقا");
+
+            ImageProcessingStatus = DriverImageProcessingStatus.Processing;
+            FailureReason = string.Empty;
+        }
+
+        public void FailImageProcessing(string failureReason)
+        {
+            if (ImageProcessingStatus != DriverImageProcessingStatus.Processing)
+                throw new DomainException("السائق ليس له حالة معالجة");
+
+            if (string.IsNullOrWhiteSpace(failureReason))
+                FailureReason = $"فشل بسبب غير معلوم بتاريخ {DateTime.UtcNow}GMT";
+            else
+                FailureReason = failureReason;
+
+            ImageProcessingStatus = DriverImageProcessingStatus.Failed;
+        }
+
+        public void CompleteImageProcessing()
+        {
+            if (ImageProcessingStatus != DriverImageProcessingStatus.Processing)
+                throw new DomainException("السائق ليس له حالة معالجة");
+
+            ImageProcessingStatus = DriverImageProcessingStatus.Completed;
+        }
+
+        public void SetImage(DriverImage image)
+        {
+            ArgumentNullException.ThrowIfNull(image);
+            Image = image;
+        }
+
+        public void Debit(decimal amount, DateTime transDate)
+        {
+            if (amount <= 0)
+                throw new DomainException("قيمة المدين يجب أن تكون أكبر من صفر");
+
+            Balance += amount;
+
+            LastTransaction = transDate;
+        }
+
+        public void Credit(decimal amount, DateTime transDate)
+        {
+            if (amount <= 0)
+                throw new DomainException("قيمة الدائن يجب أن تكون أكبر من صفر");
+
+            Balance -= amount;
+
+            LastTransaction = transDate;
+        }
+
         #endregion
 
         #region Review
@@ -96,7 +174,7 @@ namespace TaxiCarManagement_Api.Domain
             if (reviewerId == Guid.Empty)
                 throw new DomainException("المستخدم غير صالح");
 
-            if (DriverState != DriverState.Pending)
+            if (DriverState != DriverState.Rejected && DriverState != DriverState.Pending)
                 throw new DomainException("تم الإجراء المسبق على هذا السائق");
 
             if (reviewAt == default)
@@ -108,7 +186,7 @@ namespace TaxiCarManagement_Api.Domain
 
             DriverState = approved
                 ? DriverState.Active
-                : DriverState.Reject;
+                : DriverState.Rejected;
         }
 
         #endregion

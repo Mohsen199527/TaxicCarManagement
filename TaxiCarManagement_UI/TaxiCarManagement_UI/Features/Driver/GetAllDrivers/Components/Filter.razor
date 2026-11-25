@@ -1,0 +1,89 @@
+<MudStack Spacing="3" Class="pb-6">
+
+    <MudTextField T="string" Placeholder="بحث بالاسم / الهوية / الهاتف / الرخصة" Variant="Variant.Outlined"
+                  Margin="Margin.Dense" Value="_filter.Keyword" ValueChanged="OnKeywordChanged" Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Clearable="true"
+                  Style="max-width:400px; width:100%;" />
+
+    <MudExpansionPanels Elevation="0">
+        <MudExpansionPanel Text="الفلاتر المتقدمة" Icon="@Icons.Material.Filled.FilterAlt">
+
+            <MudGrid Spacing="3" Class="pa-2">
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudSelect T="DriverState?" Label="حالة السائق" Variant="Variant.Outlined" Margin="Margin.Dense"
+                               Clearable="true" Value="_filter.DriverState" ValueChanged="OnStateChanged">
+                        @foreach (DriverState state in Enum.GetValues<DriverState>())
+                        {
+                            <MudSelectItem T="DriverState?" Value="@state">
+                                @state.ToArabicLabel()
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudSelect T="LicenseExpireOptions?" Label="حالة الرخصة" Variant="Variant.Outlined"
+                               Margin="Margin.Dense" Clearable="true" Value="_filter.LicenseExpireOption"
+                               ValueChanged="OnLicenseExpiryChanged">
+
+                        @foreach (LicenseExpireOptions option in Enum.GetValues<LicenseExpireOptions>())
+                        {
+                            <MudSelectItem T="LicenseExpireOptions?" Value="@option">
+                                @option.ToArabicLabel()
+                            </MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+            </MudGrid>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+    <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-2">
+
+        <MudButton Disabled="!hasChanged" Variant="Variant.Text" Color="Color.Default" StartIcon="@Icons.Material.Filled.RestartAlt"
+                   OnClick="ResetFilters">
+            إعادة تعيين
+        </MudButton>
+
+        <MudButton Disabled="!hasChanged" Variant="Variant.Text" Color="Color.Default"
+                   StartIcon="@Icons.Material.Filled.Search" OnClick="NotifyFilterChanged">
+            بحث
+        </MudButton>
+    </MudStack>
+</MudStack>
+
+
+@code {
+    [Parameter]
+    public EventCallback<DriverFilter> FilterChanged { get; set; }
+    private DriverFilter _filter = new();
+    private bool hasChanged => _filter.DriverState.HasValue
+    || !string.IsNullOrEmpty(_filter.Keyword)
+    || _filter.LicenseExpireOption.HasValue;
+
+    private async Task OnKeywordChanged(string? value)
+    {
+        _filter = _filter with { Keyword = value };
+    }
+
+    private async Task OnStateChanged(DriverState? value)
+    {
+        _filter = _filter with { DriverState = value };
+    }
+
+    private async Task OnLicenseExpiryChanged(LicenseExpireOptions? value)
+    {
+        _filter = _filter with { LicenseExpireOption = value };
+    }
+
+    private async Task ResetFilters()
+    {
+        _filter = new DriverFilter();
+        await NotifyFilterChanged();
+    }
+
+    private Task NotifyFilterChanged()
+    {
+        return FilterChanged.InvokeAsync(_filter);
+    }
+}

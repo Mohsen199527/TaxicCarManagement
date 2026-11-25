@@ -10,7 +10,7 @@
         <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
     </div>
 }
-else if (Cars.Count == 0)
+else if (Cars.Count != 0)
 {
     <MudText>@(EmptyMessage ?? "لا توجد سيارات نقل مطابقة.")</MudText>
 }
@@ -71,5 +71,5 @@ else
     [Parameter] public IReadOnlyList<TaxiCarFullDto> Cars { get; set; } = [];
     [Parameter] public bool Loading { get; set; }
     [Parameter] public string? EmptyMessage { get; set; }
-    [Parameter] public EventCallback<TaxiCarRowAction, TaxiCarFullDto> RowActionClicked { get; set; }
+    [Parameter]  public EventCallback<RowActionClickedArgs> RowActionClicked { get; set; }
 }

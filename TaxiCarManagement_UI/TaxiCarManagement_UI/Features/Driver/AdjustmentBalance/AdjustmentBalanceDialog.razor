@@ -1,0 +1,76 @@
+@inherits BaseComponent
+@inject AdjustmentBalanceViewModel viewModel
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+
+            <MudText Typo="Typo.h6">
+                تعديل الرصيد الافتتاحي
+            </MudText>
+
+            @if (viewModel.IsLoading)
+            {
+                <MudProgressLinear Indeterminate="true" />
+            }
+            else
+            {
+                <MudText Typo="Typo.subtitle2">
+                    السائق: @viewModel.DriverName
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    الرصيد الحالي: @viewModel.CurrentBalance
+                </MudText>
+
+                <MudNumericField T="decimal" Label="الرصيد الافتتاحي الجديد" @bind-Value="viewModel.Balance"
+                                 Variant="Variant.Outlined" Required="true" FullWidth="true" />
+            }
+
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel" Color="Color.Default" Disabled="viewModel.IsLoading">
+            إلغاء
+        </MudButton>
+
+        <MudButton OnClick="Process" Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="viewModel.IsLoading || !_canSubmit">
+            حفظ
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public Guid DriverId { get; set; }
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private bool _canSubmit;
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel.ErrorOccurred += OnErrorOccurred;
+        await viewModel.GetDriverBalance(DriverId);
+    }
+
+    private async Task Process()
+    {
+        var result = await viewModel.AdjustBalance(DriverId);
+
+        if (result.Success)
+        {
+            Snackbar.Add("تم تعديل الرصيد بنجاح", Severity.Success);
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+}

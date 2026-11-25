@@ -1,0 +1,291 @@
+@using TaxiCarManagement_UI.Services
+@rendermode InteractiveServer
+@inject ITaxiCarServices TaxiCarService
+@inject IDriverService DriverService
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">نقل ملكية سيارة أجرة</MudText>
+    </TitleContent>
+    <DialogContent>
+        @* ===== المرحلة 1: اختيار السيارة ===== *@
+        @if (_step == TransferStep.ChooseCar)
+        {
+            <MudStack Spacing="3">
+                <MudSelect T="Guid" Label="سيارات الأجرة" Value="@_taxiCarId"
+                           ValueChanged="OnTaxiCarChangedAsync" Variant="Variant.Outlined">
+                    @foreach (var car in _allTaxiCars)
+                    {
+                        <MudSelectItem Value="@car.Id">@car.Car — @car.PlateNumber</MudSelectItem>
+                    }
+                </MudSelect>
+
+                @if (_loadingCars)
+                {
+                    <div class="d-flex justify-center pa-4">
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" />
+                    </div>
+                }
+                else if (_allTaxiCars.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Warning">لا توجد سيارات أجرة مسندة لأي سائق حاليًا.</MudAlert>
+                }
+            </MudStack>
+        }
+
+        @* ===== المرحلة 2: عرض المالك الحالي ===== *@
+        @if (_step == TransferStep.ShowCurrentOwner)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    السيارة: @_selectedCar?.Car — @_selectedCar?.PlateNumber
+                </MudText>
+
+                <MudTextField T="string" Label="المالك الحالي" @bind-Value="_currentOwnerName"
+                              Variant="Variant.Outlined" ReadOnly="true" />
+
+                @if (_linkedDrivers.Any(d => d.RelationShip != "مالك"))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        مرتبطون بهذه السيارة أيضًا:
+                        @string.Join("، ", _linkedDrivers.Where(d => d.RelationShip != "مالك").Select(d => $"{d.FullName} ({d.RelationShip})"))
+                    </MudText>
+                }
+            </MudStack>
+        }
+
+        @* ===== المرحلة 3: اختيار المالك الجديد ===== *@
+        @if (_step == TransferStep.ChooseNewOwner)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    نقل @_selectedCar?.Car (@_selectedCar?.PlateNumber) من @_currentOwnerName إلى:
+                </MudText>
+
+                <MudSelect T="Guid" Label="اختر السائق الجديد" @bind-Value="_newOwnerId" Variant="Variant.Outlined">
+                    @foreach (var driver in _drivers.Where(d => d.Id != _currentOwnerId))
+                    {
+                        <MudSelectItem Value="@driver.Id">@driver.FullName</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudStack>
+        }
+
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">إلغاء</MudButton>
+
+        @if (_step != TransferStep.ChooseCar)
+        {
+            <MudButton Variant="Variant.Text" OnClick="GoBack">رجوع</MudButton>
+        }
+
+        @if (_step == TransferStep.ChooseCar)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ToShowCurrentOwner">
+                التالي
+            </MudButton>
+        }
+        else if (_step == TransferStep.ShowCurrentOwner)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ToChooseNewOwner">
+                التالي
+            </MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="TransferAsync" Disabled="_saving">
+                @if (_saving)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+                }
+                تأكيد النقل
+            </MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    /// <summary>
+    /// عند فتح الحوار من قائمة إجراءات الصف تُمرَّر السيارة هنا،
+    /// فيُتخطى "اختيار السيارة" وتبدأ العملية من عرض المالك الحالي.
+    /// </summary>
+    [Parameter] public TaxiCarFullDto? PreselectedCar { get; set; }
+
+    private enum TransferStep { ChooseCar, ShowCurrentOwner, ChooseNewOwner }
+
+    private TransferStep _step = TransferStep.ChooseCar;
+
+    private List<DriverDto> _drivers = [];
+    private List<TaxiCarListItemDto> _allTaxiCars = [];
+    private List<TaxiCarDriverDto> _linkedDrivers = [];
+
+    private Guid _taxiCarId;
+    private Guid _currentOwnerId;
+    private Guid _newOwnerId;
+    private string _currentOwnerName = string.Empty;
+
+    private bool _loadingCars = true;
+    private bool _saving;
+    private string? _error;
+
+    private TaxiCarListItemDto? _selectedCar
+        => _allTaxiCars.FirstOrDefault(c => c.Id == _taxiCarId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var driversResult = await DriverService.GetAllDrivers( pageNo: 1, rowsPerPage: 1000);
+
+        @* if (driversResult.Success && driversResult.Data is not null)
+            _drivers = driversResult.Data.Drivers.ToList(); *@
+
+        // بدء العملية من الصف: السيارة معروفة مسبقًا — نتخطى المرحلة 1
+        if (PreselectedCar is { } car)
+        {
+            _allTaxiCars = [new TaxiCarListItemDto(car.TaxiCarId, car.CarName, car.PlateNumber)];
+            _loadingCars = false;
+            _taxiCarId = car.TaxiCarId;
+            _step = TransferStep.ShowCurrentOwner;
+            await OnTaxiCarChangedAsync(car.TaxiCarId);
+            return;
+        }
+
+        await LoadAllTaxiCarsAsync();
+    }
+
+    private async Task LoadAllTaxiCarsAsync()
+    {
+        _loadingCars = true;
+        _allTaxiCars = [];
+
+        foreach (var driver in _drivers)
+        {
+            var result = await TaxiCarService.GetDriverTaxiCarsAsync(driver.Id);
+
+            if (result.Success && result.Data is not null)
+            {
+                // تجميع كل السيارات (المملوكة والمشتركة) لكل السائقين بدون تكرار
+                foreach (var car in result.Data.Where(c => _allTaxiCars.All(x => x.Id != c.TaxiCarId)))
+                {
+                    _allTaxiCars.Add(new TaxiCarListItemDto(car.TaxiCarId, car.Car, car.PlateNumber));
+                }
+            }
+        }
+
+        _loadingCars = false;
+    }
+
+    private async Task OnTaxiCarChangedAsync(Guid taxiCarId)
+    {
+        _taxiCarId = taxiCarId;
+        _newOwnerId = Guid.Empty;
+        _currentOwnerId = Guid.Empty;
+        _currentOwnerName = string.Empty;
+        _linkedDrivers = [];
+        _error = null;
+
+        if (taxiCarId == Guid.Empty) return;
+
+        var result = await TaxiCarService.GetTaxiCarDriversAsync(taxiCarId);
+
+        if (result.Success && result.Data is not null)
+        {
+            _linkedDrivers = result.Data.ToList();
+
+            var owner = _linkedDrivers.FirstOrDefault(d => d.RelationShip == "مالك");
+
+            if (owner is not null)
+            {
+                _currentOwnerName = owner.FullName;
+                // استعلام جالب السائقين يعيد Id مباشرة — لا حاجة لمطابقة الأسماء
+                _currentOwnerId = owner.Id;
+            }
+        }
+        else
+        {
+            _error = result.Message;
+        }
+    }
+
+    private void ToShowCurrentOwner()
+    {
+        _error = null;
+
+        if (_taxiCarId == Guid.Empty)
+        {
+            _error = "يرجى اختيار السيارة أولًا.";
+            return;
+        }
+
+        _step = TransferStep.ShowCurrentOwner;
+    }
+
+    private void ToChooseNewOwner()
+    {
+        _error = null;
+
+        if (_currentOwnerId == Guid.Empty)
+        {
+            _error = "تعذر تحديد مالك هذه السيارة.";
+            return;
+        }
+
+        _step = TransferStep.ChooseNewOwner;
+    }
+
+    private void GoBack()
+    {
+        _error = null;
+
+        _step = _step switch
+        {
+            TransferStep.ChooseNewOwner => TransferStep.ShowCurrentOwner,
+            TransferStep.ShowCurrentOwner => TransferStep.ChooseCar,
+            _ => TransferStep.ChooseCar
+        };
+    }
+
+    private async Task TransferAsync()
+    {
+        _error = null;
+
+        if (_taxiCarId == Guid.Empty || _newOwnerId == Guid.Empty)
+        {
+            _error = "يرجى اختيار السيارة والمالك الجديد.";
+            return;
+        }
+
+        if (_newOwnerId == _currentOwnerId)
+        {
+            _error = "لا يمكن نقل الملكية إلى نفس السائق.";
+            return;
+        }
+
+        _saving = true;
+
+        var result = await TaxiCarService.TransferTaxiCarOwnerAsync(
+            new TransferTaxiCarOwnerModel
+            {
+                TaxiCarId = _taxiCarId,
+                CurrentOwnerId = _currentOwnerId,
+                NewOwnerId = _newOwnerId
+            });
+
+        _saving = false;
+
+        if (result.Success)
+            MudDialog.Close(DialogResult.Ok(true));
+        else
+            _error = string.IsNullOrWhiteSpace(result.Message) ? "تعذر نقل الملكية." : result.Message;
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private record TaxiCarListItemDto(Guid Id, string Car, string PlateNumber);
+}

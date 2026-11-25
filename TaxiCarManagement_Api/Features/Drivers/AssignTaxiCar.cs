@@ -23,7 +23,9 @@ namespace TaxiCarManagement_Api.Features.Drivers
             [FromBody] AssignTaxiCarCommand command,
             [FromServices] IUnitOfWork unitOfWork)
         {
-            var driverRepository = unitOfWork.GetRepository<Driver>();
+            try
+            {
+                            var driverRepository = unitOfWork.GetRepository<Driver>();
             var carRepository = unitOfWork.GetRepository<Car>();
             var taxiCarRepository = unitOfWork.GetRepository<TaxiCar>();
 
@@ -55,6 +57,11 @@ namespace TaxiCarManagement_Api.Features.Drivers
             await unitOfWork.CommitAsync();
 
             return Result<bool>.SuccessResult(true, "تم تعين سيارة لسائق");
+            }
+            catch(Exception ex)
+            {
+                return Result<bool>.FailureResult(ex.Message);
+            }
         }
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)

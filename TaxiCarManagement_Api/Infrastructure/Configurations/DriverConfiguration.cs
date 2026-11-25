@@ -59,11 +59,13 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
                     .HasColumnName("CurrentJob")
                     .HasMaxLength(100)
                     .IsRequired();
+            });
 
-                p.Property(x => x.DriverImagePath)
-                    .HasColumnName("DriverImagePath")
-                    .HasMaxLength(500)
-                    .IsRequired();
+            entity.OwnsOne(x => x.Image, i =>
+            {
+                i.Property(x => x.Profile).HasColumnName("Profile_Image");
+                i.Property(x => x.Avatar).HasColumnName("Avatar_Image");
+                i.Property(x => x.ImageHash).HasColumnName("Hashed_Image");
             });
 
             // ---- AddressInfo (owned) --------------------------------------
@@ -158,6 +160,18 @@ namespace TaxiCarManagement_Api.Infrastructure.Configurations
                 .IsRequired();
 
             entity.Property(d => d.UpdateDate);
+
+            entity.Property(d => d.OpeningBalance);
+
+            entity.Property(d => d.Balance);
+
+            entity.Property(d => d.LastTransaction);
+
+            entity.Property(d => d.FailureReason);
+
+            entity.Property(d => d.ImageProcessingStatus)
+            .HasConversion<string>()
+            .IsRequired();
 
             // ---- TaxiCarIds ------------------------------------------------
             // EF Core 9 + SQL Server: native primitive-collection mapping to a

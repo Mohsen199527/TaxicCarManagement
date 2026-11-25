@@ -20,15 +20,12 @@ namespace TaxiCarManagement_Api.Features.Drivers
             if (driver is null)
                 return Result<Response>.FailureResult("السائق غير موجود");
 
-            var transactions = unitOfWork
-                .GetRepository<Transaction>()
-                .FindAsync(t => t.DriverId == request.DriverId);
 
-            var balance = transactions.Sum(t => t.Debitor - t.Creditor);
-
-            var lastTransactionAt = transactions.Max(t => (DateTime?)t.CreateDate);
-
-            var response = new Response(driver.Id, driver.PersonalInfo?.FullName ?? "لا يوجد اسم", balance, lastTransactionAt);
+            var response = new Response(
+                driver.Id,
+                driver.PersonalInfo?.FullName ?? "لا يوجد اسم",
+                driver.Balance,
+                driver.LastTransaction);
 
             return Result<Response>.SuccessResult(response);
         }

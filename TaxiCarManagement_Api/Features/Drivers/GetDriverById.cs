@@ -18,7 +18,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string POB,
             DateOnly DOB,
             string Nationality,
-            string MaritalStatus,
+            MaritalStatus MaritalStatus,
             string CurrentJob,
             string Address,
             string Locality,
@@ -33,7 +33,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string NationalNo,
             string PhoneNumber,
             string RelativePhoneNumber,
-            string DriverState,
             IReadOnlyList<Guid> TaxiCarIds);
 
         public async static Task<Result<Response>> Handler([AsParameters] Request request, IUnitOfWork unitOfWork)
@@ -44,14 +43,14 @@ namespace TaxiCarManagement_Api.Features.Drivers
                 .Where(d => d.Id == request.Id)
                 .Select(d => new Response(
                     d.Id,
-                    d.PersonalInfo.DriverImagePath,
+                    d.Image.Profile,
                     d.PersonalInfo.FullName,
                     d.PersonalInfo.SureName,
                     d.PersonalInfo.MotherName,
                     d.PersonalInfo.POB,
                     d.PersonalInfo.DOB,
                     d.PersonalInfo.Nationality,
-                    d.PersonalInfo.MaritalStatus.ToString(),
+                    d.PersonalInfo.MaritalStatus,
                     d.PersonalInfo.CurrentJob,
                     d.AddressInfo.Address,
                     d.AddressInfo.Locality,
@@ -66,7 +65,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     d.OfficialDocuments.NationalNo,
                     d.ContactInfo.PhoneNo,
                     d.ContactInfo.RelativePhoneNo,
-                    d.DriverState.ToString(),
                     d.OwnerTaxiCarIds))
                 .FirstOrDefaultAsync();
 

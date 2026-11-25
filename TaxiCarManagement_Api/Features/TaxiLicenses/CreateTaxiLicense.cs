@@ -19,6 +19,8 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
         {
             try
             {
+                var transDate = DateTime.UtcNow;
+
                 var taxiLicenseRepository = unitOfWork.GetRepository<TaxiLicense>();
 
                 var taxiCarRepository = unitOfWork.GetRepository<TaxiCar>();
@@ -28,7 +30,9 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                 if (await taxiCarRepository.IsExist(t => t.Id == command.TaxiCarId) is false)
                     return Result<bool>.FailureResult("السيارة غير موجودة");
 
-                if (await driverRepository.IsExist(t => t.Id == command.DriverId) is false)
+                var driver = await driverRepository.GetByIdAsync(command.DriverId);
+
+                if (driver is null)
                     return Result<bool>.FailureResult("السائق غير موجودة");
 
                 // منع التصريح المزدوج: لا يجوز وجود تصريح نشط لنفس السائق على نفس السيارة
@@ -45,6 +49,8 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
                     command.Paid,
                     command.FeeTotal);
 
+                driver.Debit(command.FeeTotal, transDate);
+
                 await taxiLicenseRepository.AddAsync(taxiLicense);
 
                 await unitOfWork.GetRepository<Transaction>()
@@ -57,6 +63,8 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
 
                     await unitOfWork.GetRepository<Receipt>()
                         .AddAsync(Receipt.Create(command.DriverId, command.Paid, command.Description));
+
+                    driver.Credit(command.Paid, transDate);
                 }
 
                 await unitOfWork.CommitAsync();

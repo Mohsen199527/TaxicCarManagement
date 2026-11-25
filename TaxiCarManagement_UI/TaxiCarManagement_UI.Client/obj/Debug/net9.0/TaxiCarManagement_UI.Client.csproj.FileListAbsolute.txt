@@ -203,6 +203,8 @@
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/icudt_EFIGS.tptq2av103.dat
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/icudt_no_CJK.lfu7j35m59.dat
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/segmentation-rules.json
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.vyd73ats89.wasm
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.vs8cpa0pak.pdb
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/blazor.boot.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/blazor.webassembly.js.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/Microsoft.AspNetCore.Authorization.bvu82j4ad3.wasm.gz
@@ -409,6 +411,8 @@
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/icudt_EFIGS.tptq2av103.dat.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/icudt_no_CJK.lfu7j35m59.dat.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/segmentation-rules.json.gz
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.vyd73ats89.wasm.gz
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.vs8cpa0pak.pdb.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/blazor.boot.json.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/TaxiCarManagement_UI.Client.staticwebassets.runtime.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/TaxiCarManagement_UI.Client.staticwebassets.endpoints.json
@@ -1034,6 +1038,9 @@
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/do9l93is29-{0}-tptq2av103-tptq2av103.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/hon3goqrr3-{0}-lfu7j35m59-lfu7j35m59.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/xkl7px6bwo-{0}-ec9yy67949-ec9yy67949.gz
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/cd6xtiqv7a-{0}-vyd73ats89-vyd73ats89.gz
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/wzaoqpqpuv-{0}-vs8cpa0pak-vs8cpa0pak.gz
+/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/h5qmgur7m2-{0}-zi7q6ll9jv-zi7q6ll9jv.gz
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/staticwebassets.build.json
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/staticwebassets.build.json.cache
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/staticwebassets.development.json
@@ -1044,10 +1051,3 @@
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/refint/TaxiCarManagement_UI.Client.dll
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/TaxiCarManagement_UI.Client.pdb
 /home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/ref/TaxiCarManagement_UI.Client.dll
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.hb42qj3r7a.wasm
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.esjq93ozjx.pdb
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.hb42qj3r7a.wasm.gz
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/bin/Debug/net9.0/wwwroot/_framework/TaxiCarManagement_UI.Client.esjq93ozjx.pdb.gz
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/cd6xtiqv7a-{0}-hb42qj3r7a-hb42qj3r7a.gz
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/wzaoqpqpuv-{0}-esjq93ozjx-esjq93ozjx.gz
-/home/mohceneansari/Documents/TaxicCarManagement/TaxiCarManagement_UI/TaxiCarManagement_UI.Client/obj/Debug/net9.0/compressed/h5qmgur7m2-{0}-pn1ghqdvlk-pn1ghqdvlk.gz

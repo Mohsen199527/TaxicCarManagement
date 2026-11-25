@@ -1,0 +1,85 @@
+@page "/drivers"
+@inherits BaseComponent
+@using TaxiCarManagement_UI.Features.Driver.GetAllDrivers.Components
+@using TaxiCarManagement_UI.Features.Driver.CreateDriver;
+@rendermode InteractiveServer
+@inject IDialogService dialogService
+@inject ISnackbar snackbar
+@inject GetAllDriversViewModel viewModel
+
+<MudContainer MaxWidth="MaxWidth.False">
+    <MudGrid Spacing="4">
+        <MudItem xs="12">
+            <CascadingValue Value="@viewModel">
+                <DriverKPIs />
+            </CascadingValue>
+        </MudItem>
+
+        @* Row 2 - Drivers registry table (Domain.Driver fields) *@
+        <MudItem xs="12">
+            <MudCard Class="pa-6" Elevation="1">
+                <MudCardContent>
+                    <Header AddClicked="@OpenCreateDialog" RefreshClicked="@(() => viewModel.LoadDriversAsync())"
+                            HeaderContent="سجل السائقين" />
+                    <Filter FilterChanged="OnFilterChanged" />
+
+                    @if (viewModel.IsLoading)
+                    {
+                        <div class="d-flex justify-center pa-10">
+                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                        </div>
+                    }
+                    else if (viewModel.Drivers.Count() == 0)
+                    {
+                        <MudText>لا يوجد سائقون مطابقون.</MudText>
+                    }
+                    else
+                    {
+                        <CascadingValue Value="@viewModel">
+                            <DriverTable />
+                        </CascadingValue>
+                        <MudStack Row Justify="Justify.Center" AlignItems="AlignItems.Center" Class="pt-4">
+                            <MudPagination Color="Color.Primary" Count="@viewModel.PageCount" Selected="@viewModel.PageNo"
+                                           SelectedChanged="@viewModel.SelectPage" />
+                        </MudStack>
+                    }
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        viewModel.ErrorOccurred += OnErrorOccurred;
+        await viewModel.GetKPIsAsync();
+        await viewModel.LoadDriversAsync();
+    }
+
+    async Task OpenCreateDialog()
+    {
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.Large,
+            FullWidth = true,
+            CloseButton = false,
+            CloseOnEscapeKey = true,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await dialogService.ShowAsync<CreateDriverDialog>(title: "", options: options);
+        var result = await dialog.Result;
+
+        if (result is { Data: true, Canceled: false })
+            await viewModel.LoadDriversAsync();
+    }
+
+    private async Task OnFilterChanged(DriverFilter filter)
+    {
+        viewModel.DriverFilter = filter;
+
+        await viewModel.SearchAsync();
+    }
+}
+

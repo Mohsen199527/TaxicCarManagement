@@ -1,83 +1,88 @@
 @page "/settings"
 @using TaxiCarManagement_UI.Services
-@rendermode InteractiveServer
+@rendermode InteractiveWebAssembly
 @inject ISettingServices SettingService
 @inject ISnackbar Snackbar
 
-<MudContainer MaxWidth="MaxWidth.False" Class="bento-wrapper pa-4 pa-md-6">
-    <MudGrid Spacing="4" Class="bento-grid">
-        <MudItem xs="12" lg="8" Class="bento-item bento-tall">
-            <MudCard Class="pa-6" Elevation="0">
-                <MudCardContent>
-                    <MudText Typo="Typo.h3" Class="pb-5">إعدادات الشركة</MudText>
+<MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
+    <MudGrid Class="align-stretch">
+        <MudItem xs="12" lg="8" Class="border pa-4">
+            <MudPaper Height="100%" Elevation="0">
+                <MudCard Class="pa-6" Elevation="0">
+                    <MudCardContent>
+                        <MudText Typo="Typo.h3" Class="pb-5">إعدادات الشركة</MudText>
 
-                    @if (_loading)
-                    {
-                        <div class="d-flex justify-center pa-10">
-                            <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
-                        </div>
-                    }
-                    else if (_error is not null)
-                    {
-                        <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
-                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
-                                   StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync">
-                            إعادة المحاولة
-                        </MudButton>
-                    }
-                    else
-                    {
-                        <MudGrid Spacing="3">
-                            <MudItem xs="12" md="6">
-                                <MudTextField T="String" Label="اسم الشركة" @bind-Value="_form.CompanyName"
-                                              Variant="Variant.Outlined" Required="true" RequiredError="اسم الشركة مطلوب" />
-                            </MudItem>
-                            <MudItem xs="12" md="6">
-                                <MudTextField T="String" Label="رمز/تسمية تصريح الأجرة"
-                                              @bind-Value="_form.TaxiLicenseNotation" Variant="Variant.Outlined" />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudTextField T="String" Label="مسار شعار الشركة" @bind-Value="_form.CompanyLogoPath"
-                                              Variant="Variant.Outlined" />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudTextField T="String" Label="وصف الشركة" Lines="3" @bind-Value="_form.Description"
-                                              Variant="Variant.Outlined" />
-                            </MudItem>
-                        </MudGrid>
-
-                        <div class="d-flex justify-end mt-4">
-                            <MudButton Variant="Variant.Filled" Color="Color.Primary"
-                                       StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_saving">
-                                @if (_saving)
-                                {
-                                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
-                                }
-                                حفظ التغييرات
+                        @if (_loading)
+                        {
+                            <div class="d-flex justify-center pa-10">
+                                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                            </div>
+                        }
+                        else if (_error is not null)
+                        {
+                            <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+                            <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                       StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync">
+                                إعادة المحاولة
                             </MudButton>
-                        </div>
-                    }
-                </MudCardContent>
-            </MudCard>
+                        }
+                        else
+                        {
+                            <MudGrid Spacing="3">
+                                <MudItem xs="12" md="6">
+                                    <MudTextField T="String" Label="اسم الشركة" @bind-Value="_form.CompanyName"
+                                                  Variant="Variant.Outlined" Required="true" RequiredError="اسم الشركة مطلوب" />
+                                </MudItem>
+                                <MudItem xs="12" md="6">
+                                    <MudTextField T="String" Label="رمز/تسمية تصريح الأجرة"
+                                                  @bind-Value="_form.TaxiLicenseNotation" Variant="Variant.Outlined" />
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudTextField T="String" Label="مسار شعار الشركة" @bind-Value="_form.CompanyLogoPath"
+                                                  Variant="Variant.Outlined" />
+                                </MudItem>
+                                <MudItem xs="12">
+                                    <MudTextField T="String" Label="وصف الشركة" Lines="3" @bind-Value="_form.Description"
+                                                  Variant="Variant.Outlined" />
+                                </MudItem>
+                            </MudGrid>
+
+                            <div class="d-flex justify-end mt-4">
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                           StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="_saving">
+                                    @if (_saving)
+                                    {
+                                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ms-2" />
+                                    }
+                                    حفظ التغييرات
+                                </MudButton>
+                            </div>
+                        }
+                    </MudCardContent>
+                </MudCard>
+            </MudPaper>
         </MudItem>
 
-        <MudItem xs="12" lg="4" Class="bento-item bento-tall">
-            <MudCard Class="pa-6" Elevation="0">
-                <MudCardContent Class="d-flex flex-column gap-4">
-                    <MudText Typo="Typo.h3">معاينة</MudText>
-                    @if (!_loading && _error is null)
-                    {
-                        <MudImage Src="@_form.CompanyLogoPath" Alt="شعار الشركة" Height="72" Class="rounded-lg"
-                                  Elevation="0" />
-                        <MudText Typo="Typo.h6">@_form.CompanyName</MudText>
-                        <MudText Typo="Typo.body2" Color="Color.Secondary">@_form.Description</MudText>
-                        @if (!string.IsNullOrWhiteSpace(_form.TaxiLicenseNotation))
+        <MudItem xs="12" lg="4" Class="border pa-4">
+            <MudPaper Elevation="0" Height="100%">
+                <MudCard Class="pa-6" Elevation="0">
+                    <MudCardContent Class="d-flex flex-column gap-4">
+                        <MudText Typo="Typo.h3">معاينة</MudText>
+                        @if (!_loading && _error is null)
                         {
-                            <MudChip T="String" Color="Color.Primary">@_form.TaxiLicenseNotation</MudChip>
+                            <MudCardMedia Image="https://cdn.pixabay.com/photo/2026/10/13/20/57/20-57-45-276_1280.jpg"
+                                          Alt="شعار الشركة" Height="350" Class="rounded-lg" Elevation="0" />
+                            <MudText Typo="Typo.h6">@_form.CompanyName</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@_form.Description</MudText>
+                            @if (!string.IsNullOrWhiteSpace(_form.TaxiLicenseNotation))
+                            {
+                                <MudChip T="String" Color="Color.Primary">@_form.TaxiLicenseNotation</MudChip>
+                            }
                         }
-                    }
-                </MudCardContent>
-            </MudCard>
+                    </MudCardContent>
+                </MudCard>
+            </MudPaper>
+
         </MudItem>
     </MudGrid>
 </MudContainer>

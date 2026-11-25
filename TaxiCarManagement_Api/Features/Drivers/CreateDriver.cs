@@ -1,6 +1,8 @@
+using Hangfire;
 using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
+using TaxiCarManagement_Api.Features.Drivers.BackgroundJobs;
 using TaxiCarManagement_Api.Filters.DriverFilter;
 using TaxiCarManagement_Api.Infrastructure;
 using TaxiCarManagement_Api.ValueObject;
@@ -10,7 +12,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
     public static class CreateDriver
     {
         public record CreateDriverCommand(
-            string? DriverImagePath,
             string FullName,
             string SureName,
             string MotherName,
@@ -31,7 +32,9 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string RegistrationNo,
             string NationalNo,
             string PhoneNumber,
-            string RelativePhoneNumber);
+            string RelativePhoneNumber,
+            decimal OpeningBalance,
+            byte[] DriverImage);
 
         public async static Task<Result<bool>> Handler(
             [FromBody] CreateDriverCommand command,
@@ -48,8 +51,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
                         dob: command.DOB,
                         nationality: command.Nationality,
                         maritalStatus: command.MaritalStatus,
-                        currentJob: command.CurrentJob,
-                        driverImagePath: command.DriverImagePath ?? "images/default.png"),
+                        currentJob: command.CurrentJob),
                     addressInfo: new AddressInfo(
                         address: command.Address,
                         locality: command.Locality,
@@ -65,11 +67,15 @@ namespace TaxiCarManagement_Api.Features.Drivers
                         nationalNo: command.NationalNo),
                     contactInfo: new ContactInfo(
                         phoneNo: command.PhoneNumber,
-                        relativePhoneNo: command.RelativePhoneNumber));
+                        relativePhoneNo: command.RelativePhoneNumber
+                        ),
+                    openingBalance: command.OpeningBalance);
 
                 await unitOfWork.GetRepository<Driver>().AddAsync(driver);
 
                 await unitOfWork.CommitAsync();
+
+                BackgroundJob.Enqueue<IProcessDriverImageJob>(j => j.Execute(driver.Id, command.DriverImage));
 
                 return Result<bool>.SuccessResult(true, "تم ادراج");
             }

@@ -15,7 +15,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
 
             var drivers = await unitOfWork.GetRepository<Domain.Driver>()
                 .GetAllAsync()
-                .Where(driver => EF.Functions.Like(driver.PersonalInfo.FullName, $"%{search}%"))
+                .Where(driver => EF.Functions.Like(driver.PersonalInfo.FullName, $"%{search}%") && driver.DriverState == Domain.DriverState.Active)
                 .OrderBy(driver => driver.PersonalInfo.FullName)
                 .Select(driver => new Response(driver.Id, driver.PersonalInfo.FullName))
                 .ToListAsync();

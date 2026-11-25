@@ -1,0 +1,1 @@
+public record AdjustmentBalanceRequest(decimal Balance);

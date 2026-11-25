@@ -12,7 +12,7 @@ namespace TaxiCarManagement_UI.Services;
         Task<Result<bool>> RenewInsuranceAsync(RenewTaxiCarDocumentModel model);
         Task<Result<IReadOnlyList<DriverAssignedTaxiCarDto>>> GetDriverTaxiCarsAsync(Guid driverId);
         Task<Result<IReadOnlyList<TaxiCarDriverDto>>> GetTaxiCarDriversAsync(Guid taxiCarId);
-        Task<Result<bool>> AssignTaxiCarAsync(AssignTaxiCarModel model);
+        Task<Result<bool>> AssignTaxiCarAsync(AssignNewTaxiCarModel model);
         Task<Result<bool>> TransferTaxiCarOwnerAsync(TransferTaxiCarOwnerModel model);
     }
     public class TaxiCarServices(IHttpClientFactory httpClientFactory)
@@ -103,7 +103,7 @@ namespace TaxiCarManagement_UI.Services;
             }
         }
 
-        public async Task<Result<bool>> AssignTaxiCarAsync(AssignTaxiCarModel model)
+        public async Task<Result<bool>> AssignTaxiCarAsync(AssignNewTaxiCarModel model)
         {
             try
             {

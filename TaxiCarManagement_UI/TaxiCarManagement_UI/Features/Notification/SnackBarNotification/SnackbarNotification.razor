@@ -1,0 +1,35 @@
+@inject IRealtimeService realtimeService
+
+@using TaxiCarManagement_UI.Features.Notification
+
+@inject INotifyService service
+@inject ISnackbar snackbar
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+       await realtimeService.LisentTo<SimpleNotifyResponse>
+            ("ImageProcessCompleted", HandleImageProcessingCompleted);
+@* 
+        try
+        {
+            await service.StartNotification();
+        }
+        catch (Exception)
+        {
+            snackbar.Add(
+                "تعذر الاتصال بخدمة الإشعارات",
+                Severity.Warning);
+        } *@
+    }
+
+    private void HandleImageProcessingCompleted(SimpleNotifyResponse notification)
+    {
+        _ = InvokeAsync(() =>
+        {
+            snackbar.Add(
+                notification.Body,
+                Severity.Info);
+        });
+    }
+}

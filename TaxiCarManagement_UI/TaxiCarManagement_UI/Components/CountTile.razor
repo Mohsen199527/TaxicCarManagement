@@ -1,95 +1,58 @@
-@* <MudCard Style="@($@"background-color:#FFFFFF;")" Class="pa-6" Elevation="1">
+<MudCard Style="height: fit-content;" Class="pa-2" Elevation="1">
     <MudCardContent>
-        <MudGrid>
-            <MudItem xs=12 Class="d-flex flex-row justify-space-between align-center">
-                <MudPaper Style=@($"color:#FFFFFF; background-color: {@CardColor};") Class="pa-3" Elevation="0">
-                    <MudIcon Icon="@Icon" Style="font-size: 3rem;" />
-                </MudPaper>
+        <MudPaper Class="pa-4" Elevation="0" Square="false"
+                  Style="background-color: var(--mud-palette-surface); height: 100%;">
 
-                <MudText Typo="Typo.h2">
-                    @Rate
-                </MudText>
-            </MudItem>
-            <MudItem>
-                <MudText Typo="Typo.h4">
-                    @Descreption
-                </MudText>
-                <MudText Typo="Typo.h1">
-                    @Count
-                </MudText>
-            </MudItem>
-        </MudGrid>
+            <MudStack Spacing="3">
+
+                <MudStack Row="true"
+                          Justify="Justify.SpaceBetween"
+                          AlignItems="AlignItems.Start">
+
+                    <MudPaper Width="48px"
+                              Height="48px"
+                              Class="d-flex align-center justify-center"
+                              Style="background-color: var(--mud-palette-primary); border-radius: 14px;"
+                              Elevation="0">
+
+                        <MudIcon Icon="@Icon"
+                                 Size="Size.Large"
+                                 Style="color: white;" />
+
+                    </MudPaper>
+
+                    <MudChip T="String"
+                             Size="Size.Small"
+                             Variant="Variant.Filled"
+                             Style="background-color: var(--mud-palette-background-gray);
+                                    color: var(--mud-palette-text-primary);
+                                    font-weight: 600;">
+                        @Rate
+                    </MudChip>
+
+                </MudStack>
+
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.h5"
+                             Style="font-weight: 700; color: var(--mud-palette-text-primary);">
+                        @Count
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Style="font-weight: 500; color: var(--mud-palette-primary);">
+                        @Descreption
+                    </MudText>
+                </MudStack>
+
+            </MudStack>
+
+        </MudPaper>
     </MudCardContent>
 </MudCard>
-@code {
-
-    [Parameter]
-    public string Rate { get; set; } = string.Empty;
-    [Parameter]
-    public string Icon { get; set; } = string.Empty;
-    [Parameter]
-    public string Descreption { get; set; } = string.Empty;
-    [Parameter]
-    public string Count { get; set; } = string.Empty;
-    [Parameter]
-    public string CardColor { get; set; } = string.Empty;
-    [Parameter]
-    public string TextColor { get; set; } = string.Empty;
-} *@
-
-
-
-
-
-<MudPaper Class="count-tile pa-4" Elevation="0">
-    <div class="d-flex justify-space-between align-start">
-        <div class="d-flex align-center justify-center tile-icon">
-            <MudIcon Icon="@Icon" Size="Size.Large" Style="color:#fff;" />
-        </div>
-        <MudChip T="string" Size="Size.Small" Class="rate-chip">@Rate</MudChip>
-    </div>
-
-    <MudText Typo="Typo.h5" Class="mt-4 tile-count">@Count</MudText>
-    <MudText Typo="Typo.body2" Class="tile-desc">@Descreption</MudText>
-</MudPaper>
 
 @code {
-    [Parameter] public string Icon { get; set; } = "";
-    [Parameter] public string Count { get; set; } = "";
-    [Parameter] public string Descreption { get; set; } = "";
-    [Parameter] public string Rate { get; set; } = "";
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter] public string Count { get; set; } = string.Empty;
+    [Parameter] public string Descreption { get; set; } = string.Empty;
+    [Parameter] public string Rate { get; set; } = string.Empty;
 }
-
-<style>
-    .count-tile {
-        background: #fff;
-        color: var(--bento-ink);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        height: 100%;
-    }
-
-    .tile-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: var(--bento-teal);
-    }
-
-    .rate-chip {
-        background: var(--bento-mist) !important;
-        color: var(--bento-ink) !important;
-        font-weight: 600;
-    }
-
-    .tile-count {
-        color: var(--bento-ink);
-        font-weight: 700;
-    }
-
-    .tile-desc {
-        color: var(--bento-teal);
-        font-weight: 500;
-    }
-</style>

@@ -1,6 +1,8 @@
+using Hangfire;
 using Microsoft.AspNetCore.Mvc;
 using TaxiCarManagement_Api.Common;
 using TaxiCarManagement_Api.Domain;
+using TaxiCarManagement_Api.Features.Drivers.BackgroundJobs;
 using TaxiCarManagement_Api.Infrastructure;
 using TaxiCarManagement_Api.ValueObject;
 
@@ -10,7 +12,6 @@ namespace TaxiCarManagement_Api.Features.Drivers
     {
         public record UpdateDriverCommand(
             Guid Id,
-            string? DriverImagePath,
             string FullName,
             string SureName,
             string MotherName,
@@ -31,7 +32,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
             string RegistrationNo,
             string NationalNo,
             string PhoneNumber,
-            string RelativePhoneNumber);
+            string RelativePhoneNumber,
+            byte[] DriverImage);
 
         public async static Task<Result<bool>> Handler(
             [FromBody] UpdateDriverCommand command, 
@@ -54,8 +56,7 @@ namespace TaxiCarManagement_Api.Features.Drivers
                     dob: DateOnly.FromDateTime(command.DOB),
                     nationality: command.Nationality,
                     maritalStatus: command.MaritalStatus,
-                    currentJob: command.CurrentJob,
-                    driverImagePath: command.DriverImagePath ?? driver.PersonalInfo.DriverImagePath));
+                    currentJob: command.CurrentJob));
 
                 driver.UpdateAddressInfo(new AddressInfo(
                     address: command.Address,
@@ -79,6 +80,8 @@ namespace TaxiCarManagement_Api.Features.Drivers
                 driver.UpdateDate = DateTime.UtcNow;
 
                 await unitOfWork.CommitAsync();
+
+                BackgroundJob.Enqueue<IProcessDriverImageJob>(j => j.Execute(driver.Id, command.DriverImage));
 
                 return Result<bool>.SuccessResult(true, "تم التحديث");
             }

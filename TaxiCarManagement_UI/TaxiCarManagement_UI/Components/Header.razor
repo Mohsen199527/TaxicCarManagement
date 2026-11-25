@@ -1,0 +1,23 @@
+<MudStack Row AlignItems="AlignItems.Center" Class="pb-10">
+    <MudText Typo="Typo.h3">@HeaderContent</MudText>
+    <MudSpacer />
+    <MudIconButton ButtonType="ButtonType.Button" Icon="@Icons.Material.Filled.Add" @onclick="AddClickedHandle" />
+    <MudIconButton ButtonType="ButtonType.Button" Icon="@Icons.Material.Filled.Refresh" @onclick="RefreshHandle" />
+</MudStack>
+
+@code {
+    [Parameter] public string? HeaderContent { get; set; }
+    [Parameter] public EventCallback AddClicked { get; set; }
+    [Parameter] public EventCallback RefreshClicked { get; set; }
+
+    async Task AddClickedHandle()
+    {
+        await AddClicked.InvokeAsync();
+    }
+
+    async Task RefreshHandle()
+    {
+        await RefreshClicked.InvokeAsync();
+    }
+
+}

@@ -25,10 +25,10 @@ namespace TaxiCarManagement_Api.Features.Receipts
                     command.Description);
 
                 var transaction = Transaction.Create(
-                    command.DriverId,
-                    0,
-                    command.Paid,
-                    TransactionTypes.Payment);
+                    driverId: command.DriverId,
+                    debitor: 0,
+                    creditor: command.Paid,
+                    transactionType: TransactionTypes.Payment);
 
                 await unitOfWork.GetRepository<Receipt>().AddAsync(receipt);
                 await unitOfWork.GetRepository<Transaction>().AddAsync(transaction);
@@ -45,7 +45,7 @@ namespace TaxiCarManagement_Api.Features.Receipts
 
         public static void MapEndpoint(this IEndpointRouteBuilder app)
         {
-            app.MapPost("/receipts", Handler);
+            app.MapPost("/receipts/paid", Handler);
         }
     }
 }

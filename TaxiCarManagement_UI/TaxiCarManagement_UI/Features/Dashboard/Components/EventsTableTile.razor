@@ -1,0 +1,81 @@
+<MudCard Style=@("height: fit-content;") Class="pa-6" Elevation="1">
+    <MudCardContent>
+
+<MudStack Row Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Style="width: 98%" Class="pb-5">
+    <MudText Typo="Typo.h2">
+        @Title
+    </MudText>
+    <MudButton Size="Size.Large" Variant="Variant.Text">
+        عرض الكل
+    </MudButton>
+</MudStack>
+
+<MudTable Items="@Elements.Take(4)" Hover="true" Breakpoint="Breakpoint.Sm" Elevation="0">
+    <HeaderContent>
+        <MudTh>اسم السائق</MudTh>
+        <MudTh>الإجراء</MudTh>
+        <MudTh>التاريخ</MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd DataLabel="اسم السائق">
+            @context.DriverName
+        </MudTd>
+
+        <MudTd DataLabel="الإجراء">
+            @context.Action
+        </MudTd>
+
+        <MudTd DataLabel="التاريخ">
+            @context.Date.ToString("yyyy/MM/dd HH:mm")
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+
+</MudCardContent>
+</MudCard>
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+    private List<DriverAction> Elements = new()
+{
+    new()
+    {
+        DriverName = "محمد سالم",
+        Action = "إصدار تصريح",
+        Date = DateTime.Now.AddMinutes(-15)
+    },
+    new()
+    {
+        DriverName = "أحمد علي",
+        Action = "تجديد تصريح",
+        Date = DateTime.Now.AddHours(-1)
+    },
+    new()
+    {
+        DriverName = "خالد محمود",
+        Action = "تعديل البيانات",
+        Date = DateTime.Now.AddHours(-3)
+    },
+    new()
+    {
+        DriverName = "علي حسن",
+        Action = "إلغاء تصريح",
+        Date = DateTime.Now.AddHours(-5)
+    },
+    new()
+    {
+        DriverName = "سالم عمر",
+        Action = "إصدار تصريح",
+        Date = DateTime.Now.AddDays(-1)
+    }
+};
+
+    public class DriverAction
+    {
+        public string DriverName { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+    }
+}

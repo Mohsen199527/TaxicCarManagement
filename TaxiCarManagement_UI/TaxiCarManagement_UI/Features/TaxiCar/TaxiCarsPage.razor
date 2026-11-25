@@ -13,13 +13,12 @@
 *@
 
 <MudContainer MaxWidth="MaxWidth.False" Class="pa-4 pa-md-6">
-    <MudCard Class="pa-6" Elevation="0">
+    <MudCard Class="pa-6" Elevation="1">
         <MudCardContent>
-            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-2">
-                <MudText Typo="Typo.h3">سيارات النقل</MudText>
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="pb-6 ">
+                <MudText Typo="Typo.h2">سيارات النقل</MudText>
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadCarsAsync"
-                           Disabled="_loading">
+                           StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadCarsAsync" Disabled="_loading">
                     تحديث
                 </MudButton>
             </MudStack>
@@ -35,10 +34,6 @@
             }
 
             <TaxiCarsTable Cars="_filteredCars" Loading="_loading" RowActionClicked="OnRowActionAsync" />
-
-            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pt-3">
-                @_filteredCars.Count من _allCars.Count سيارة
-            </MudText>
         </MudCardContent>
     </MudCard>
 </MudContainer>
@@ -77,13 +72,13 @@
     private void OnFilterChanged() => _filteredCars = _filter.Apply(_allCars);
 
     // ---- توجيه إجراءات قائمة الصف ----
-    private Task OnRowActionAsync(TaxiCarRowAction action, TaxiCarFullDto car) => action switch
+    private Task OnRowActionAsync(RowActionClickedArgs arg) => arg.Action switch
     {
-        TaxiCarRowAction.Details => ShowDetailsAsync(car),
-        TaxiCarRowAction.Archive => ShowArchiveAsync(car),
-        TaxiCarRowAction.RenewInspection => ShowRenewDialogAsync(car, "inspection"),
-        TaxiCarRowAction.RenewInsurance => ShowRenewDialogAsync(car, "insurance"),
-        TaxiCarRowAction.TransferOwnership => ShowTransferDialogAsync(car),
+        TaxiCarRowAction.Details => ShowDetailsAsync(arg.Car),
+        TaxiCarRowAction.Archive => ShowArchiveAsync(arg.Car),
+        TaxiCarRowAction.RenewInspection => ShowRenewDialogAsync(arg.Car, "inspection"),
+        TaxiCarRowAction.RenewInsurance => ShowRenewDialogAsync(arg.Car, "insurance"),
+        TaxiCarRowAction.TransferOwnership => ShowTransferDialogAsync(arg.Car),
         _ => Task.CompletedTask
     };
 

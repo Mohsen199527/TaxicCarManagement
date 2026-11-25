@@ -9,6 +9,7 @@
       "TaxiCarManagement_UI/1.0.0": {
         "dependencies": {
           "Microsoft.AspNetCore.Components.WebAssembly.Server": "9.0.7",
+          "Microsoft.AspNetCore.SignalR.Client": "9.0.13",
           "MudBlazor": "8.15.0",
           "TaxiCarManagement_UI.Client": "1.0.0"
         },
@@ -19,8 +20,8 @@
       "Microsoft.AspNetCore.Authorization/9.0.7": {
         "dependencies": {
           "Microsoft.AspNetCore.Metadata": "9.0.7",
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.7",
-          "Microsoft.Extensions.Options": "9.0.7"
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Options": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.AspNetCore.Authorization.dll": {
@@ -55,8 +56,8 @@
         "dependencies": {
           "Microsoft.AspNetCore.Components": "9.0.7",
           "Microsoft.AspNetCore.Components.Forms": "9.0.7",
-          "Microsoft.Extensions.DependencyInjection": "9.0.7",
-          "Microsoft.Extensions.Primitives": "9.0.7",
+          "Microsoft.Extensions.DependencyInjection": "9.0.13",
+          "Microsoft.Extensions.Primitives": "9.0.13",
           "Microsoft.JSInterop": "9.0.7"
         },
         "runtime": {
@@ -71,7 +72,7 @@
           "Microsoft.AspNetCore.Components.Web": "9.0.7",
           "Microsoft.Extensions.Configuration.Binder": "9.0.7",
           "Microsoft.Extensions.Configuration.Json": "9.0.7",
-          "Microsoft.Extensions.Logging": "9.0.7",
+          "Microsoft.Extensions.Logging": "9.0.13",
           "Microsoft.JSInterop.WebAssembly": "9.0.7"
         },
         "runtime": {
@@ -89,6 +90,42 @@
           }
         }
       },
+      "Microsoft.AspNetCore.Connections.Abstractions/9.0.13": {
+        "dependencies": {
+          "Microsoft.Extensions.Features": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.Connections.Abstractions.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Http.Connections.Client/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Connections.Common": "9.0.13",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Options": "9.0.13",
+          "System.Net.ServerSentEvents": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.Http.Connections.Client.dll": {
+            "assemblyVersion": "9.0.13.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Http.Connections.Common/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Connections.Abstractions": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.Http.Connections.Common.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
       "Microsoft.AspNetCore.Metadata/9.0.7": {
         "runtime": {
           "lib/net9.0/Microsoft.AspNetCore.Metadata.dll": {
@@ -97,10 +134,59 @@
           }
         }
       },
+      "Microsoft.AspNetCore.SignalR.Client/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Http.Connections.Client": "9.0.13",
+          "Microsoft.AspNetCore.SignalR.Client.Core": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.SignalR.Client.dll": {
+            "assemblyVersion": "9.0.13.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Client.Core/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.SignalR.Common": "9.0.13",
+          "Microsoft.AspNetCore.SignalR.Protocols.Json": "9.0.13",
+          "Microsoft.Extensions.DependencyInjection": "9.0.13",
+          "Microsoft.Extensions.Logging": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.SignalR.Client.Core.dll": {
+            "assemblyVersion": "9.0.13.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Common/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.Connections.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Options": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.SignalR.Common.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.SignalR.Protocols.Json/9.0.13": {
+        "dependencies": {
+          "Microsoft.AspNetCore.SignalR.Common": "9.0.13"
+        },
+        "runtime": {
+          "lib/net9.0/Microsoft.AspNetCore.SignalR.Protocols.Json.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1326.6409"
+          }
+        }
+      },
       "Microsoft.Extensions.Configuration/9.0.7": {
         "dependencies": {
           "Microsoft.Extensions.Configuration.Abstractions": "9.0.7",
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Configuration.dll": {
@@ -111,7 +197,7 @@
       },
       "Microsoft.Extensions.Configuration.Abstractions/9.0.7": {
         "dependencies": {
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
@@ -137,7 +223,7 @@
           "Microsoft.Extensions.Configuration.Abstractions": "9.0.7",
           "Microsoft.Extensions.FileProviders.Abstractions": "9.0.7",
           "Microsoft.Extensions.FileProviders.Physical": "9.0.7",
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Configuration.FileExtensions.dll": {
@@ -160,28 +246,36 @@
           }
         }
       },
-      "Microsoft.Extensions.DependencyInjection/9.0.7": {
+      "Microsoft.Extensions.DependencyInjection/9.0.13": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.7"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.DependencyInjection.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
-      "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.7": {
+      "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.13": {
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
+          }
+        }
+      },
+      "Microsoft.Extensions.Features/9.0.13": {
+        "runtime": {
+          "lib/net9.0/Microsoft.Extensions.Features.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1326.6409"
           }
         }
       },
       "Microsoft.Extensions.FileProviders.Abstractions/9.0.7": {
         "dependencies": {
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
@@ -194,7 +288,7 @@
         "dependencies": {
           "Microsoft.Extensions.FileProviders.Abstractions": "9.0.7",
           "Microsoft.Extensions.FileSystemGlobbing": "9.0.7",
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.FileProviders.Physical.dll": {
@@ -213,10 +307,10 @@
       },
       "Microsoft.Extensions.Localization/9.0.1": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.7",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.13",
           "Microsoft.Extensions.Localization.Abstractions": "9.0.1",
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.7",
-          "Microsoft.Extensions.Options": "9.0.7"
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Options": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Localization.dll": {
@@ -233,47 +327,47 @@
           }
         }
       },
-      "Microsoft.Extensions.Logging/9.0.7": {
+      "Microsoft.Extensions.Logging/9.0.13": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection": "9.0.7",
-          "Microsoft.Extensions.Logging.Abstractions": "9.0.7",
-          "Microsoft.Extensions.Options": "9.0.7"
+          "Microsoft.Extensions.DependencyInjection": "9.0.13",
+          "Microsoft.Extensions.Logging.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Options": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Logging.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
-      "Microsoft.Extensions.Logging.Abstractions/9.0.7": {
+      "Microsoft.Extensions.Logging.Abstractions/9.0.13": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.7"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Logging.Abstractions.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
-      "Microsoft.Extensions.Options/9.0.7": {
+      "Microsoft.Extensions.Options/9.0.13": {
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.7",
-          "Microsoft.Extensions.Primitives": "9.0.7"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "9.0.13",
+          "Microsoft.Extensions.Primitives": "9.0.13"
         },
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Options.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
-      "Microsoft.Extensions.Primitives/9.0.7": {
+      "Microsoft.Extensions.Primitives/9.0.13": {
         "runtime": {
           "lib/net9.0/Microsoft.Extensions.Primitives.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.725.31616"
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
@@ -306,6 +400,14 @@
           "lib/net9.0/MudBlazor.dll": {
             "assemblyVersion": "8.15.0.0",
             "fileVersion": "8.15.0.0"
+          }
+        }
+      },
+      "System.Net.ServerSentEvents/9.0.13": {
+        "runtime": {
+          "lib/net9.0/System.Net.ServerSentEvents.dll": {
+            "assemblyVersion": "9.0.0.13",
+            "fileVersion": "9.0.1326.6317"
           }
         }
       },
@@ -371,12 +473,61 @@
       "path": "microsoft.aspnetcore.components.webassembly.server/9.0.7",
       "hashPath": "microsoft.aspnetcore.components.webassembly.server.9.0.7.nupkg.sha512"
     },
+    "Microsoft.AspNetCore.Connections.Abstractions/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-KpUpWy896Knd7v5uqL8RU+k0ipEIYNvl3hI43uiZktR/Trd3eThUSp979FzpOSXMqmtgNdOdtk2VPtxC7VEN/g==",
+      "path": "microsoft.aspnetcore.connections.abstractions/9.0.13",
+      "hashPath": "microsoft.aspnetcore.connections.abstractions.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Http.Connections.Client/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-I95TfJRPntfjFSiyUZJLmYlVz0vgKdy57mcRp3Jv9BumKIHqEfxgefzwgVxk5NuXtW/2C4iHRtRNIGWRQ//NJA==",
+      "path": "microsoft.aspnetcore.http.connections.client/9.0.13",
+      "hashPath": "microsoft.aspnetcore.http.connections.client.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Http.Connections.Common/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-jzxjWMX+FoCqCijWEc8YTuaDOTgxwTrvSMdX7+a1dPOUwS8H2kgmm+zQH/kD+lOY6TemTkI6Bh4FzUXclCccHg==",
+      "path": "microsoft.aspnetcore.http.connections.common/9.0.13",
+      "hashPath": "microsoft.aspnetcore.http.connections.common.9.0.13.nupkg.sha512"
+    },
     "Microsoft.AspNetCore.Metadata/9.0.7": {
       "type": "package",
       "serviceable": true,
       "sha512": "sha512-bM2x5yps2P6eXqFkR5ztKX7QRGGqJ4Vy5PxVdR7ADjYPNmMhrD57r8d9H++hpljk9sdjKI3Sppd7NZyA721nEA==",
       "path": "microsoft.aspnetcore.metadata/9.0.7",
       "hashPath": "microsoft.aspnetcore.metadata.9.0.7.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.SignalR.Client/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-rYXq3kevWVANXj/GCGP+cSROfugQ/C74z4wkDp+EK0bpGg+eRBhhnWNnMjxEQVGe3Y0gr0OSONiAj4C3dTuijg==",
+      "path": "microsoft.aspnetcore.signalr.client/9.0.13",
+      "hashPath": "microsoft.aspnetcore.signalr.client.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.SignalR.Client.Core/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WU9PbMuCzBwJpbLNbsPeRNPeOf5LoKlsiYBSu1TsWO304vI/oXSxsoHr7/RIjpTfOvhss81hg5GkPMvxb3cPQw==",
+      "path": "microsoft.aspnetcore.signalr.client.core/9.0.13",
+      "hashPath": "microsoft.aspnetcore.signalr.client.core.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.SignalR.Common/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-oetPk9LoBB30p5R0wDb16l1oyZkTiTL1v5be6bZ0QMGQehMarzSWTT+ZuLmbty3j0UxFoujR5EvoCvRIpOSeWw==",
+      "path": "microsoft.aspnetcore.signalr.common/9.0.13",
+      "hashPath": "microsoft.aspnetcore.signalr.common.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.SignalR.Protocols.Json/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-yF9xD/n2N7cSYhykD5zT2XevWrp9L+gNsV3buSkW5qknyqniAYhpnPjJ3aG8PxzsTsYSepkNJyJVFOa+CMWrPQ==",
+      "path": "microsoft.aspnetcore.signalr.protocols.json/9.0.13",
+      "hashPath": "microsoft.aspnetcore.signalr.protocols.json.9.0.13.nupkg.sha512"
     },
     "Microsoft.Extensions.Configuration/9.0.7": {
       "type": "package",
@@ -413,19 +564,26 @@
       "path": "microsoft.extensions.configuration.json/9.0.7",
       "hashPath": "microsoft.extensions.configuration.json.9.0.7.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyInjection/9.0.7": {
+    "Microsoft.Extensions.DependencyInjection/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-i05AYA91vgq0as84ROVCyltD2gnxaba/f1Qw2rG7mUsS0gv8cPTr1Gm7jPQHq7JTr4MJoQUcanLVs16tIOUJaQ==",
-      "path": "microsoft.extensions.dependencyinjection/9.0.7",
-      "hashPath": "microsoft.extensions.dependencyinjection.9.0.7.nupkg.sha512"
+      "sha512": "sha512-TCQIbp1WXPir6PlhXn4N4wc84rA0LEHAYdbJdBOnO2LClzQTok/1YFDu2wTmHvBxDLSDrFZavi1ARnUpmKK12g==",
+      "path": "microsoft.extensions.dependencyinjection/9.0.13",
+      "hashPath": "microsoft.extensions.dependencyinjection.9.0.13.nupkg.sha512"
     },
-    "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.7": {
+    "Microsoft.Extensions.DependencyInjection.Abstractions/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-iPK1FxbGFr2Xb+4Y+dTYI8Gupu9pOi8I3JPuPsrogUmEhe2hzZ9LpCmolMEBhVDo2ikcSr7G5zYiwaapHSQTew==",
-      "path": "microsoft.extensions.dependencyinjection.abstractions/9.0.7",
-      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.9.0.7.nupkg.sha512"
+      "sha512": "sha512-HyJoV/UcJr71gPs9ot3GFJG2yyYxoBNTvp48xVJn37FRLeJZithg74aUNZQRCJgk0yG6LbgDlXDJJwG3QFnoyQ==",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/9.0.13",
+      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.9.0.13.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Features/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-lQFAwnyM8A8MThZ86BaG9XuuL4mTkxuSNpFwUAtdarwZRKC/9qHs6amPT7/iwL5ihB5Ewz7zh1vbUJ1+CQNYDA==",
+      "path": "microsoft.extensions.features/9.0.13",
+      "hashPath": "microsoft.extensions.features.9.0.13.nupkg.sha512"
     },
     "Microsoft.Extensions.FileProviders.Abstractions/9.0.7": {
       "type": "package",
@@ -462,33 +620,33 @@
       "path": "microsoft.extensions.localization.abstractions/9.0.1",
       "hashPath": "microsoft.extensions.localization.abstractions.9.0.1.nupkg.sha512"
     },
-    "Microsoft.Extensions.Logging/9.0.7": {
+    "Microsoft.Extensions.Logging/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-fdIeQpXYV8yxSWG03cCbU2Otdrq4NWuhnQLXokWLv3L9YcK055E7u8WFJvP+uuP4CFeCEoqZQL4yPcjuXhCZrg==",
-      "path": "microsoft.extensions.logging/9.0.7",
-      "hashPath": "microsoft.extensions.logging.9.0.7.nupkg.sha512"
+      "sha512": "sha512-4uS8AANHr6xb7qYJA19isxyrqj7T64QEdD39/guUMltwsX1HrlCym9hThGur2n2DJAMrgIxgrmF7q3uBZzHfKA==",
+      "path": "microsoft.extensions.logging/9.0.13",
+      "hashPath": "microsoft.extensions.logging.9.0.13.nupkg.sha512"
     },
-    "Microsoft.Extensions.Logging.Abstractions/9.0.7": {
+    "Microsoft.Extensions.Logging.Abstractions/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-sMM6NEAdUTE/elJ2wqjOi0iBWqZmSyaTByLF9e8XHv6DRJFFnOe0N+s8Uc6C91E4SboQCfLswaBIZ+9ZXA98AA==",
-      "path": "microsoft.extensions.logging.abstractions/9.0.7",
-      "hashPath": "microsoft.extensions.logging.abstractions.9.0.7.nupkg.sha512"
+      "sha512": "sha512-DjxxzZzkQLRJ6d9FLj7n513UvqYREl0ygN//SYA+N4+QWM1UvSJjpv3+zrlIraUyui0NXRbeJSU/hruR7lTw/g==",
+      "path": "microsoft.extensions.logging.abstractions/9.0.13",
+      "hashPath": "microsoft.extensions.logging.abstractions.9.0.13.nupkg.sha512"
     },
-    "Microsoft.Extensions.Options/9.0.7": {
+    "Microsoft.Extensions.Options/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-trJnF6cRWgR5uMmHpGoHmM1wOVFdIYlELlkO9zX+RfieK0321Y55zrcs4AaEymKup7dxgEN/uJU25CAcMNQRXw==",
-      "path": "microsoft.extensions.options/9.0.7",
-      "hashPath": "microsoft.extensions.options.9.0.7.nupkg.sha512"
+      "sha512": "sha512-MJ0afZ8YTPr+TQ0qN+vp4U1yqgj3ccIhq/sFkznMX/V/sPadIQuQJRNK9gWXUoJ03AQmAt31TXtSMuRX3IvaUw==",
+      "path": "microsoft.extensions.options/9.0.13",
+      "hashPath": "microsoft.extensions.options.9.0.13.nupkg.sha512"
     },
-    "Microsoft.Extensions.Primitives/9.0.7": {
+    "Microsoft.Extensions.Primitives/9.0.13": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-ti/zD9BuuO50IqlvhWQs9GHxkCmoph5BHjGiWKdg2t6Or8XoyAfRJiKag+uvd/fpASnNklfsB01WpZ4fhAe0VQ==",
-      "path": "microsoft.extensions.primitives/9.0.7",
-      "hashPath": "microsoft.extensions.primitives.9.0.7.nupkg.sha512"
+      "sha512": "sha512-cqzLFZ6rIEX/N1mJAGN8HLqWhlks2G3eYO+9pCShMLqxeBLN7ndS+MbmxiuQiQ0Tj/Q3tVHRWx91n17yLczjmg==",
+      "path": "microsoft.extensions.primitives/9.0.13",
+      "hashPath": "microsoft.extensions.primitives.9.0.13.nupkg.sha512"
     },
     "Microsoft.JSInterop/9.0.7": {
       "type": "package",
@@ -510,6 +668,13 @@
       "sha512": "sha512-iOJEnQ6tYGQPfPJaUazyC8H6pcczgaMX7vhUzrJPpB0WqEXNozwMfSzoOe2/JZmVWJcUfYZgKBeBU2Z27XY7Sw==",
       "path": "mudblazor/8.15.0",
       "hashPath": "mudblazor.8.15.0.nupkg.sha512"
+    },
+    "System.Net.ServerSentEvents/9.0.13": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-zbCayEsG7w9mUf2nDg8/r3SZ9UWYYFSmOgUpNjlrS7dvJEnL8XesobgNRaNpGzu7azbCEYrhnlLmzAph+ZdLbg==",
+      "path": "system.net.serversentevents/9.0.13",
+      "hashPath": "system.net.serversentevents.9.0.13.nupkg.sha512"
     },
     "TaxiCarManagement_UI.Client/1.0.0": {
       "type": "project",

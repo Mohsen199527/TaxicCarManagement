@@ -1,0 +1,233 @@
+﻿@using TaxiCarManagement_UI.Features.Notification.SnackBarNotification
+@inherits LayoutComponentBase
+@inject ISettingServices SettingService
+<MudRTLProvider RightToLeft>
+    <MudThemeProvider Theme="_theme" @bind-IsDarkMode="_isDarkMode" />
+    <MudPopoverProvider />
+    <MudDialogProvider />
+    <MudSnackbarProvider Cl
+    ass="ma-2" />
+
+    <MudLayout>
+        <MudAppBar Elevation="1" Fixed Color="Color.Surface">
+            <MudStack Row AlignItems="AlignItems.Center" Style="width: 100%;">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                               Size="Size.Large" OnClick="@(() => _sideMenuState = !_sideMenuState)" />
+                <MudAvatar Size="Size.Medium" Color="Color.Info">أ</MudAvatar>
+                <MudText Typo="Typo.h6">@_companyName</MudText>
+
+                <MudSpacer />
+
+                <MudIconButton Icon="@Icons.Material.Filled.NotificationsNone" Color="Color.Inherit" />
+
+                <MudIconButton
+                Icon="@(_isDarkMode ? @Icons.Material.Filled.DarkMode : @Icons.Material.Filled.LightMode )"
+                @onclick="() => _isDarkMode = !_isDarkMode" />
+            </MudStack>
+        </MudAppBar>
+
+        <MudDrawer @ref="_drawer" @bind-Open="_sideMenuState" Anchor=Anchor.Bottom Overlay Elevation="1"
+                   Variant="DrawerVariant.Temporary">
+            <NavMenu />
+        </MudDrawer>
+
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.ExtraExtraLarge">
+                <MudMainContent Class="pa-3">
+                    @Body
+                </MudMainContent>
+            </MudContainer>
+
+            <SnackbarNotification />
+        </MudMainContent>
+    </MudLayout>
+</MudRTLProvider>
+
+@code {
+    private MudDrawer? _drawer;
+    private bool _isDarkMode { get; set; }
+    private string _companyName = "إدارة سيارات الأجرة";
+    bool _sideMenuState { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var result = await SettingService.GetSettingAsync();
+            if (result.Success && result.Data is not null && !string.IsNullOrWhiteSpace(result.Data.CompanyName))
+            {
+                _companyName = result.Data.CompanyName;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight()
+        {
+            // 60% - Light surfaces
+            Background = "#F8F9FC",
+            BackgroundGray = "#F1F2F7",
+            Surface = "#FFFFFF",
+
+            // Application chrome
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#21209C",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#252542",
+
+            // 30% - Primary brand
+            Primary = "#21209C",
+            Secondary = "#3938B5",
+            Tertiary = "#6261D6",
+
+            // 10% - Accent
+            Warning = "#FDB827",
+
+            // Text
+            TextPrimary = "#202033",
+            TextSecondary = "#66677F",
+
+            // Actions
+            ActionDefault = "#21209C",
+            ActionDisabled = "#A5A6B8",
+            ActionDisabledBackground = "#F0F0F7",
+
+            // Borders
+            Divider = "#E6E7F0",
+            LinesDefault = "#E6E7F0",
+            LinesInputs = "#D1D2E2",
+
+            // Semantic
+            Success = "#218653",
+            Error = "#D9363E",
+            Info = "#3938B5",
+
+            // Other
+            Dark = "#202033",
+            GrayLight = "#F0F0F7",
+            GrayLighter = "#F8F9FC"
+        },
+
+        PaletteDark = new PaletteDark()
+        {
+            // 60% - Dark surfaces
+            Background = "#101014",
+            BackgroundGray = "#17171D",
+            Surface = "#1D1D25",
+
+            // Application chrome
+            AppbarBackground = "#17171D",
+            AppbarText = "#F5F5FA",
+            DrawerBackground = "#17171D",
+            DrawerText = "#F5F5FA",
+
+            // 30% - Primary brand
+            Primary = "#7776F0",
+            Secondary = "#6261D6",
+            Tertiary = "#9291FA",
+
+            // 10% - Accent
+            Warning = "#FDB827",
+
+            // Text
+            TextPrimary = "#F5F5FA",
+            TextSecondary = "#B8B8CA",
+
+            // Actions
+            ActionDefault = "#E4E4F0",
+            ActionDisabled = "#6D6D80",
+            ActionDisabledBackground = "#2B2B36",
+
+            // Borders
+            Divider = "#353540",
+            LinesDefault = "#353540",
+            LinesInputs = "#484858",
+
+            // Semantic
+            Success = "#55C78A",
+            Error = "#FF737A",
+            Info = "#9291FA",
+
+            // Other
+            Dark = "#101014",
+            GrayLight = "#2B2B36",
+            GrayLighter = "#17171D"
+        },
+
+        LayoutProperties = new LayoutProperties()
+        {
+            DefaultBorderRadius = "12px"
+        },
+
+        Typography = new Typography()
+        {
+            Default = new DefaultTypography()
+            {
+                FontFamily = new[]
+                {
+                "Public Sans",
+                "Noto Sans Arabic",
+                "Segoe UI",
+                "Tahoma",
+                "Arial",
+                "sans-serif"
+            },
+                FontSize = "16px",
+                LineHeight = "1.5"
+            },
+
+            H1 = new H1Typography()
+            {
+                FontSize = "2rem",
+                FontWeight = "700",
+                LineHeight = "1.3",
+                LetterSpacing = "-0.02em"
+            },
+
+            H2 = new H2Typography()
+            {
+                FontSize = "1.5rem",
+                FontWeight = "700",
+                LineHeight = "1.4"
+            },
+
+            H3 = new H3Typography()
+            {
+                FontSize = "1.25rem",
+                FontWeight = "600",
+                LineHeight = "1.4"
+            },
+
+            H4 = new H4Typography()
+            {
+                FontSize = "1.125rem",
+                FontWeight = "600",
+                LineHeight = "1.4"
+            },
+
+            Body1 = new Body1Typography()
+            {
+                FontSize = "1rem",
+                LineHeight = "1.5",
+                FontWeight = "400"
+            },
+
+            Body2 = new Body2Typography()
+            {
+                FontSize = "0.875rem",
+                LineHeight = "1.5",
+                FontWeight = "400"
+            },
+
+            Button = new ButtonTypography()
+            {
+                FontWeight = "600",
+                TextTransform = "none"
+            }
+        }
+    };
+
+
+}

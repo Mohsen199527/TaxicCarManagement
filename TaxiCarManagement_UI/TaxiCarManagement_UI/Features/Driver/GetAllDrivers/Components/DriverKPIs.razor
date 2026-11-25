@@ -1,0 +1,42 @@
+@inject IRealtimeService realtimeService
+<MudGrid>
+    @* Row 1 - KPI tiles (bento small blocks) *@
+    <MudItem xs="12" sm="6" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Person" Count="@viewModel.KPIs.Counts.ToString()"
+                   Descreption="اجمالي السائقين" Rate="0" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.Verified" Count="@viewModel.KPIs.ValidLicense.ToString()"
+                   Descreption="رخص سارية" Rate="0" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.EventBusy" Count="@viewModel.KPIs.ExpiredLicense.ToString()"
+                   Descreption="رخص منتهية" Rate="0" />
+    </MudItem>
+    <MudItem xs="12" sm="6" md="6" lg="3">
+        <CountTile Icon="@Icons.Material.Filled.EventNote" Count="@viewModel.KPIs.Reviews.ToString()"
+                   Descreption="سائقون قيد المراجعة" Rate="تنبيه" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter] public GetAllDriversViewModel? viewModel { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        await realtimeService
+        .LisentTo(
+            "RefreshDriverKPIs",
+            RefreshDriverKPIsHandler
+        );
+    }
+
+    async Task RefreshDriverKPIsHandler()
+    {
+        await InvokeAsync(async () =>
+        {     
+            await viewModel!.GetKPIsAsync();
+            StateHasChanged();
+        });
+    }
+}

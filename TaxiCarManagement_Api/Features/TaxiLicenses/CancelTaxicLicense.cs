@@ -11,10 +11,26 @@ namespace TaxiCarManagement_Api.Features.TaxiLicenses
         {
             try
             {
+                var transDate = DateTime.UtcNow;
+
                 var taxiLicense = await unitOfWork.GetRepository<TaxiLicense>().GetByIdAsync(taxiLicenseId)
                     ?? throw new Exception("التصريح غير موجود");
 
                 taxiLicense.CancelTaxiLicense();
+
+                var driver = await unitOfWork.GetRepository<Driver>().GetByIdAsync(taxiLicense.DriverId);
+
+                if (driver is null)
+                    throw new DomainException("السائق غير موجود");
+
+                driver.Credit(taxiLicense.Total, transDate);
+
+                await unitOfWork.GetRepository<Transaction>()
+                    .AddAsync(Transaction.Create(
+                        taxiLicense.DriverId,
+                        0,
+                        taxiLicense.Total,
+                        TransactionTypes.CancelPermitIssuance));
 
                 await unitOfWork.CommitAsync();
 

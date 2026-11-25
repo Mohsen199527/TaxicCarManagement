@@ -1,0 +1,8 @@
+@inject ISnackbar snackbar
+
+@code {
+    public void OnErrorOccurred(object? sender, string message)
+    {
+        snackbar.Add(message, Severity.Error);
+    }
+}
